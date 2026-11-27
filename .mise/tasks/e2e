@@ -9,6 +9,7 @@ run=$(date +%s)
 # shellcheck disable=SC2329 # check calls it.
 hurl_run() {
   hurl --test --variable server="$server" --variable run="$run" \
+    --variable oidc="http://oidc.localhost:${JJFORGE_OIDC_PORT:-8090}" \
     --variables-file e2e/http/vars.env "$@"
 }
 

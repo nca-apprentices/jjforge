@@ -1,12 +1,13 @@
 # Specs
 
-One page per epic says what the epic is for, how it works and why, and what
-each of its requirements does.
+One page per epic says what the epic is for, how it works, and why. Each
+requirement issue says what the requirement does.
 [ADR 0004](../adr/0004-specified-tested-built.md) decides when a page is
 written and what holds it to this form.
 
 | Spec                                   | Epic                                                          |
 | -------------------------------------- | ------------------------------------------------------------- |
+| [Human login](6-human-login.md)        | [#6](https://github.com/nca-apprentices/jjforge/issues/6)     |
 | [Orgs and repos](23-orgs-and-repos.md) | [#23](https://github.com/nca-apprentices/jjforge/issues/23)   |
 | [Push and clone](29-push-and-clone.md) | [#29](https://github.com/nca-apprentices/jjforge/issues/29)   |
 | [Review model](143-review-model.md)    | [#143](https://github.com/nca-apprentices/jjforge/issues/143) |
@@ -15,7 +16,7 @@ written and what holds it to this form.
 
 A page has two halves. The design half says why the epic exists, how it
 feels to use, what it stores, and what else was considered. The reference
-half says what each requirement does and how each path runs. The design half
+half lists the requirements and says how each path runs. The design half
 borrows from
 [Rust RFCs](https://github.com/rust-lang/rfcs/blob/master/0000-template.md),
 [Kubernetes KEPs](https://github.com/kubernetes/enhancements/tree/master/keps/NNNN-kep-template),
@@ -40,21 +41,16 @@ and [jj's design docs](https://github.com/jj-vcs/jj/blob/main/docs/design_doc_bl
    invariants that always hold, and a Mermaid state diagram for each object
    that changes state. It says which facts are stored and which are derived
    from them.
-6. One section per requirement, headed with its name and issue number, as in
-   `## Create a repository (#25)`. The issue holds the statement, so the
-   section links it and derives from it, in order:
-   - A table of functional requirements, each with the ID `<n>.<k>`, and
-     each one testable: a command or a route, what it does, and every
-     refusal with its problem code.
-   - The operations the requirement involves: routes of the contract and
-     commands of `jf`.
-   - The types it involves: messages of `contracts/proto/`, schemas of
-     `contracts/openapi/`, and the items of the Architecture section and the
-     Libraries section.
-   - A link to its path in the Flow section.
-   - A link to each of its scenarios, `<issue number>-<slug>` in
-     `e2e/`. A Bats test name, or the comment that precedes a Hurl request,
-     starts with the ID it checks.
+6. `## Requirements`: one line per requirement, as
+   `- [#<n>](<issue link>) <name>. Flow: <links>. Scenario: <link>.` The
+   requirement issue holds its statement and its functional requirements,
+   each with the ID `<n>.<k>` and each one testable: one result or one
+   refusal, with its command or route and the problem code of a refusal.
+   The issue groups them under `Works`, `Refuses`, `Never`, and `Web app`,
+   and a refusal may say what it guards against. A Bats test name, or the
+   comment that precedes a Hurl request, starts with the ID it checks.
+   Pages written before this rule hold a section per requirement instead,
+   headed `## <name> (#<n>)`.
 7. `## Out of scope`, optional: what a reader could expect from the epic but
    won't get, each with the epic or the decision that covers it instead.
 8. `## Flow`: each write path as numbered steps from its operation, with

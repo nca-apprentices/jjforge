@@ -167,6 +167,14 @@ Session:
       format: date-time
     current:
       type: boolean
+    org:
+      type: string
+      description: The organization whose provider signed the session in.
+    expiresAt:
+      type: string
+      format: date-time
+      description: When the session ends, 12 hours after sign-in.
+  description: One sign-in of a principal, and the client that holds it.
 
 SessionPage:
   type: object

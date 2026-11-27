@@ -4,7 +4,10 @@
 // - points a relative link that leaves docs at the file on GitHub, such
 //   as ../contracts/proto/ -> https://github.com/nca-apprentices/jjforge/tree/main/contracts/proto/,
 // - fails when a page is missing from the nav in zensical.toml, which lists
-//   every page by hand. The ADR template is linked but stays out of the nav.
+//   every page by hand. The ADR template is linked but stays out of the nav,
+// - folds each requirement section of a spec page below its first
+//   paragraph, so the page opens as an overview. The heading stays outside
+//   the fold, so links and the table of contents still reach it.
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -29,7 +32,35 @@ for (const file of await readdir(docs, { recursive: true })) {
   const text = await readFile(path.join(docs, file), "utf8");
   const target = path.join(out, file);
   await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, rewriteLinks(text, file));
+  const page = /^specs\/\d+-/.test(file) ? foldRequirements(text) : text;
+  await writeFile(target, rewriteLinks(page, file));
+}
+
+// Puts the body of each `## Name (#n)` section, after its first paragraph,
+// into a collapsed block of pymdownx.details, which needs the body indented
+// by four spaces. The first paragraph says what the person gets, so the
+// folded page still reads as an overview. A line in a code fence never ends
+// a section.
+function foldRequirements(text) {
+  const lines = [];
+  let state = "none";
+  let fenced = false;
+  for (const line of text.split("\n")) {
+    if (line.startsWith("```")) {
+      fenced = !fenced;
+    }
+    if (!fenced && line.startsWith("## ")) {
+      state = /\(#\d+\)$/.test(line) ? "lead" : "none";
+      lines.push(line);
+      continue;
+    }
+    if (state === "lead" && line === "" && lines.at(-1) !== "" && !lines.at(-1).startsWith("## ")) {
+      lines.push("", '??? note "Requirements"');
+      state = "fold";
+    }
+    lines.push(state === "fold" && line !== "" ? `    ${line}` : line);
+  }
+  return lines.join("\n");
 }
 
 // Rewrites inline links and link reference definitions outside code fences.

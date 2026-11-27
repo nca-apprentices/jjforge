@@ -86,8 +86,9 @@ and its summary says so.
 - **Spec.** A build PR follows the Flow section of its requirement, makes
   each refusal at its step with its problem code, and changes no spec page
   or scenario beyond removing `# pending`. A spec PR holds every section the
-  [specs README](../../../docs/specs/README.md#format) requires, and
-  its scenarios use concrete values and check every refusal.
+  [specs README](../../../docs/specs/README.md#format) requires, its
+  requirement issues list their functional requirements, and its
+  scenarios use concrete values and check every refusal.
 - **Decisions.** The diff follows each accepted ADR in
   [docs/adr/](../../../docs/adr/README.md). A change that
   departs from one needs a new ADR in the same PR.

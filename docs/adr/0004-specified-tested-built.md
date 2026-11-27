@@ -26,17 +26,19 @@ Every fact has one home, and nothing is restated:
 
 | Fact        | Home                                                            |
 | ----------- | --------------------------------------------------------------- |
-| Status      | The requirement issue, which holds a statement and nothing else |
+| Status      | The requirement issue                                           |
+| Requirement | The requirement issue: its statement and functional requirements |
 | Description | The design and the alternatives, in the epic's spec page        |
 | Acceptance  | The scenarios, in Hurl for REST and in Bats for `jf`            |
 | Shape       | The contract in `contracts/openapi/` and `contracts/proto/`     |
 
-- One spec PR specifies an epic with every requirement in its page under
-  [specs/](../specs/README.md), at most one epic ahead of its build.
+- One spec PR specifies an epic in its page under
+  [specs/](../specs/README.md), at most one epic ahead of its build, and
+  writes the functional requirements into each requirement issue.
   `mise run prose` holds the page to the format the README gives.
 - A scenario is named `<issue number>-<slug>` after its requirement, and
-  `mise run prose` fails a section without a scenario or a scenario without
-  a section. One that needs something the contract lacks changes the
+  `mise run prose` fails a requirement that a page lists without a
+  scenario, or a scenario that no page lists. One that needs something the contract lacks changes the
   contract, never the scenario.
 - A scenario holds the line `# pending` until its build PR, and
   `mise run e2e` fails a pending scenario that passes.
