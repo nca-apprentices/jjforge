@@ -2,14 +2,67 @@
   "interactiveLogin": true,
   "tokenCallbacks": [
     {
+      "issuerId": "github",
+      "requestMappings": [
+        {
+          "requestParam": "subject",
+          "match": "octo-owner-renamed",
+          "claims": {
+            "sub": "octo-owner-renamed",
+            "id": 4001,
+            "login": "octo-owner-new",
+            "name": "Octo Owner",
+            "email": "octo-owner-new@example.com"
+          }
+        },
+        {
+          "requestParam": "subject",
+          "match": "octo-owner",
+          "claims": {
+            "sub": "octo-owner",
+            "id": 4001,
+            "login": "octo-owner",
+            "name": "Octo Owner",
+            "email": "octo-owner@example.com"
+          }
+        }
+      ]
+    },
+    {
       "issuerId": "acme",
       "requestMappings": [
+        {
+          "requestParam": "subject",
+          "match": "acme-member-renamed",
+          "claims": {
+            "sub": "acme-member",
+            "aud": [
+              "jjforge"
+            ],
+            "email": "acme-member@acme.example",
+            "preferred_username": "acme-member-new"
+          }
+        },
+        {
+          "requestParam": "subject",
+          "match": "squatter",
+          "claims": {
+            "sub": "squatter",
+            "aud": [
+              "jjforge"
+            ],
+            "email": "squatter@acme.example",
+            "preferred_username": "acme-owner"
+          }
+        },
         {
           "requestParam": "subject",
           "match": "acme-owner",
           "claims": {
             "sub": "${subject}",
-            "aud": ["jjforge"],
+            "aud": [
+              "jjforge"
+            ],
             "email": "${subject}@acme.example",
             "preferred_username": "${subject}",
             "scope": "sync:write:0199c9a0-0000-7000-8000-00000000ac3e sync:admin:0199c9a0-0000-7000-8000-00000000ac3e"
@@ -20,7 +73,9 @@
           "match": "acme-member",
           "claims": {
             "sub": "${subject}",
-            "aud": ["jjforge"],
+            "aud": [
+              "jjforge"
+            ],
             "email": "${subject}@acme.example",
             "preferred_username": "${subject}",
             "scope": "sync:write:0199c9a0-0000-7000-8000-00000000ac3e"
@@ -36,7 +91,9 @@
           "match": "other-owner",
           "claims": {
             "sub": "${subject}",
-            "aud": ["jjforge"],
+            "aud": [
+              "jjforge"
+            ],
             "email": "${subject}@other.example",
             "preferred_username": "${subject}",
             "scope": "sync:write:0199c9a0-0000-7000-8000-0000000007e2 sync:admin:0199c9a0-0000-7000-8000-0000000007e2"
