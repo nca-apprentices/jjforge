@@ -21,17 +21,39 @@ people of its seed.
 Each issue states its requirement and lists its functional requirements,
 each with an ID such as 30.1, which its scenario names.
 
-- [#30](https://github.com/nca-apprentices/jjforge/issues/30) Clone a repository. Flow: [clone and fetch](#clone-and-fetch). Scenario: [30-repo-clone.bats](../../e2e/cli/30-repo-clone.bats).
-- [#31](https://github.com/nca-apprentices/jjforge/issues/31) Push a jj repository. Flow: [push](#push). Scenario: [31-repo-push.bats](../../e2e/cli/31-repo-push.bats).
-- [#32](https://github.com/nca-apprentices/jjforge/issues/32) A pushed bookmark is visible at once. Flow: [push](#push). Scenario: [32-push-visible.bats](../../e2e/cli/32-push-visible.bats).
-- [#33](https://github.com/nca-apprentices/jjforge/issues/33) A rejected push changes nothing. Flow: [push](#push). Scenario: [33-push-atomic.bats](../../e2e/cli/33-push-atomic.bats).
-- [#88](https://github.com/nca-apprentices/jjforge/issues/88) Import an existing jj repository. Flow: [import](#import). Scenario: [88-repo-import.bats](../../e2e/cli/88-repo-import.bats).
-- [#89](https://github.com/nca-apprentices/jjforge/issues/89) Two pushes at once lose nothing. Flow: [push](#push). Scenario: [89-concurrent-push.bats](../../e2e/cli/89-concurrent-push.bats).
-- [#90](https://github.com/nca-apprentices/jjforge/issues/90) A large clone is usable at once. Flow: [clone and fetch](#clone-and-fetch). Scenario: [90-lazy-clone.bats](../../e2e/cli/90-lazy-clone.bats).
-- [#97](https://github.com/nca-apprentices/jjforge/issues/97) A pushed repository survives a restart. Flow: [push](#push). Scenario: [97-survives-restart.bats](../../e2e/cli/97-survives-restart.bats).
-- [#101](https://github.com/nca-apprentices/jjforge/issues/101) Fetch into an existing clone. Flow: [clone and fetch](#clone-and-fetch). Scenario: [101-repo-fetch.bats](../../e2e/cli/101-repo-fetch.bats).
-- [#102](https://github.com/nca-apprentices/jjforge/issues/102) Each operation names who made it. Flow: [push](#push). Scenario: [102-operation-author.bats](../../e2e/cli/102-operation-author.bats).
-- [#103](https://github.com/nca-apprentices/jjforge/issues/103) A clone shows how each change evolved. Flow: [push](#push). Scenario: [103-change-history.bats](../../e2e/cli/103-change-history.bats).
+- [#30](https://github.com/nca-apprentices/jjforge/issues/30) Clone a
+  repository. Flow: [clone and fetch](#clone-and-fetch). Scenario:
+  [30-repo-clone.bats](../../e2e/cli/30-repo-clone.bats).
+- [#31](https://github.com/nca-apprentices/jjforge/issues/31) Push a jj
+  repository. Flow: [push](#push). Scenario:
+  [31-repo-push.bats](../../e2e/cli/31-repo-push.bats).
+- [#32](https://github.com/nca-apprentices/jjforge/issues/32) A pushed bookmark
+  is visible at once. Flow: [push](#push). Scenario:
+  [32-push-visible.bats](../../e2e/cli/32-push-visible.bats).
+- [#33](https://github.com/nca-apprentices/jjforge/issues/33) A rejected push
+  changes nothing. Flow: [push](#push). Scenario:
+  [33-push-atomic.bats](../../e2e/cli/33-push-atomic.bats).
+- [#88](https://github.com/nca-apprentices/jjforge/issues/88) Import an existing
+  jj repository. Flow: [import](#import). Scenario:
+  [88-repo-import.bats](../../e2e/cli/88-repo-import.bats).
+- [#89](https://github.com/nca-apprentices/jjforge/issues/89) Two pushes at once
+  lose nothing. Flow: [push](#push). Scenario:
+  [89-concurrent-push.bats](../../e2e/cli/89-concurrent-push.bats).
+- [#90](https://github.com/nca-apprentices/jjforge/issues/90) A large clone is
+  usable at once. Flow: [clone and fetch](#clone-and-fetch). Scenario:
+  [90-lazy-clone.bats](../../e2e/cli/90-lazy-clone.bats).
+- [#97](https://github.com/nca-apprentices/jjforge/issues/97) A pushed
+  repository survives a restart. Flow: [push](#push). Scenario:
+  [97-survives-restart.bats](../../e2e/cli/97-survives-restart.bats).
+- [#101](https://github.com/nca-apprentices/jjforge/issues/101) Fetch into an
+  existing clone. Flow: [clone and fetch](#clone-and-fetch). Scenario:
+  [101-repo-fetch.bats](../../e2e/cli/101-repo-fetch.bats).
+- [#102](https://github.com/nca-apprentices/jjforge/issues/102) Each operation
+  names who made it. Flow: [push](#push). Scenario:
+  [102-operation-author.bats](../../e2e/cli/102-operation-author.bats).
+- [#103](https://github.com/nca-apprentices/jjforge/issues/103) A clone shows
+  how each change evolved. Flow: [push](#push). Scenario:
+  [103-change-history.bats](../../e2e/cli/103-change-history.bats).
 
 ## Out of scope
 
@@ -180,34 +202,146 @@ keeps the rest in private modules, as
 [ADR 0003](../adr/0003-checked-code-rules.md) decides. Only the store crate
 depends on jj-lib and on `object_store`, which cargo-deny checks.
 
-| Crate | Item                                   | Kind        | Role                                                                                                                                                                                       |
-| ----- | -------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| store | `OperationId`, `ObjectId`, `SegmentId` | struct      | The 32-byte BLAKE3 IDs that both sides name operations, objects, and segments by, with their hexadecimal form.                                                                             |
-| store | `Published`                            | enumeration | `Moved` with the new operation, or `Stale` with the current head.                                                                                                                          |
-| store | `client`                               | module      | `jf`'s side. jj-cli loads the store type through it, and a clone syncs with its forge through it.                                                                                          |
-| store | `client::factories`, `init`, `config`  | function    | Register the store type `jjforge` with a backend that fetches from the clone's forge, create a workspace on it, and turn off predecessors in commits.                                      |
-| store | `client::Fetch`, `Transport`           | trait       | The `sync/v1` calls the backend and the client make. `jf` implements both.                                                                                                                 |
-| store | `client::Forge`                        | struct      | `fetch` and `push`, `jf`'s side of the Flow section, each answering `Synced`.                                                                                                              |
-| store | `client::forge_url`, `set_forge_url`   | function    | Read and record the clone address under `.jj/repo/forge/`, next to the last fetched head.                                                                                                  |
-| store | `client::start_on_main`                | function    | Starts the working copy of a clone on `main@forge`.                                                                                                                                        |
-| store | `client::follow_working_copy`          | function    | Checks out the working-copy commit when a fetch rebased it.                                                                                                                                |
-| store | `client::undo_fetch`                   | function    | Restores the clone from before a fetch, which `jf undo` calls, because jj undoes no merge operation.                                                                                       |
-| store | `server`                               | module      | vcs's side: the repositories in the object store.                                                                                                                                          |
-| store | `server::Repos`, `Repo`                | struct      | The repositories under one object store URL, and one repository, which vcs opens by its two IDs for every route.                                                                           |
-| store | `Repo::create`, `delete`               | method      | Write `HEAD` at the root operation, or remove the prefix, for [#25](https://github.com/nca-apprentices/jjforge/issues/25) and [#28](https://github.com/nca-apprentices/jjforge/issues/28). |
-| store | `Repo::head`                           | method      | Reads `HEAD`. A repository without one doesn't exist.                                                                                                                                      |
-| store | `Repo::missing`                        | method      | Answers which of a list of IDs the log doesn't reach.                                                                                                                                      |
-| store | `Repo::upload`                         | method      | Verifies and writes objects as one segment with its index.                                                                                                                                 |
-| store | `Repo::fetch`                          | method      | Reads objects by ID, one range read per segment.                                                                                                                                           |
-| store | `Repo::operations_since`               | method      | Reads the operations and views after an operation.                                                                                                                                         |
-| store | `Repo::publish`                        | method      | Builds the view with jj-lib, writes it and the operation, and moves `HEAD` by compare-and-swap.                                                                                            |
-| store | `server::Author`                       | struct      | The subject and the delegation chain that go into the operation's metadata.                                                                                                                |
-| vcs   | `gate`                                 | module      | `Gate`, the one way a request reaches a `Repo`: it looks up the principal, checks the access, and records whom the span is for.                                                            |
-| vcs   | `sync`                                 | module      | The `sync/v1` routes over HTTP, with a server span per request. Each handler takes a `Reader` or a `Writer` that the gate opened.                                                          |
-| vcs   | `grpc`                                 | module      | `echo/v1`, and the `RepoService`, `HistoryService`, `FileService`, and `DiffService` of `source/v1` for the server, through the gate.                                                      |
-| vcs   | `auth`                                 | module      | `Principals`, the names of the `VCS_PRINCIPALS` file and their scopes, which vcs trusts until the sign-in of #6.                                                                           |
-| `jf`  | `commands`                             | module      | `clone`, `fetch`, `push`, and `import`, added to jj-cli, and a hook that lets `undo` undo a fetch.                                                                                         |
-| `jf`  | `forge`                                | module      | `SyncClient`, the `sync/v1` client, which implements `Fetch` and `Transport` and names the principal of `JJFORGE_TOKEN`.                                                                   |
+```yaml table
+- Crate: store
+  Item: "`OperationId`, `ObjectId`, `SegmentId`"
+  Kind: struct
+  Role: >
+    The 32-byte BLAKE3 IDs that both sides name operations, objects, and
+    segments by, with their hexadecimal form.
+- Crate: store
+  Item: "`Published`"
+  Kind: enumeration
+  Role: "`Moved` with the new operation, or `Stale` with the current head."
+- Crate: store
+  Item: "`client`"
+  Kind: module
+  Role: >
+    `jf`'s side. jj-cli loads the store type through it, and a clone syncs with
+    its forge through it.
+- Crate: store
+  Item: "`client::factories`, `init`, `config`"
+  Kind: function
+  Role: >
+    Register the store type `jjforge` with a backend that fetches from the
+    clone's forge, create a workspace on it, and turn off predecessors in
+    commits.
+- Crate: store
+  Item: "`client::Fetch`, `Transport`"
+  Kind: trait
+  Role: >
+    The `sync/v1` calls the backend and the client make. `jf` implements both.
+- Crate: store
+  Item: "`client::Forge`"
+  Kind: struct
+  Role: >
+    `fetch` and `push`, `jf`'s side of the Flow section, each answering
+    `Synced`.
+- Crate: store
+  Item: "`client::forge_url`, `set_forge_url`"
+  Kind: function
+  Role: >
+    Read and record the clone address under `.jj/repo/forge/`, next to the last
+    fetched head.
+- Crate: store
+  Item: "`client::start_on_main`"
+  Kind: function
+  Role: Starts the working copy of a clone on `main@forge`.
+- Crate: store
+  Item: "`client::follow_working_copy`"
+  Kind: function
+  Role: Checks out the working-copy commit when a fetch rebased it.
+- Crate: store
+  Item: "`client::undo_fetch`"
+  Kind: function
+  Role: >
+    Restores the clone from before a fetch, which `jf undo` calls, because jj
+    undoes no merge operation.
+- Crate: store
+  Item: "`server`"
+  Kind: module
+  Role: "vcs's side: the repositories in the object store."
+- Crate: store
+  Item: "`server::Repos`, `Repo`"
+  Kind: struct
+  Role: >
+    The repositories under one object store URL, and one repository, which vcs
+    opens by its two IDs for every route.
+- Crate: store
+  Item: "`Repo::create`, `delete`"
+  Kind: method
+  Role: >
+    Write `HEAD` at the root operation, or remove the prefix, for
+    [#25](https://github.com/nca-apprentices/jjforge/issues/25) and
+    [#28](https://github.com/nca-apprentices/jjforge/issues/28).
+- Crate: store
+  Item: "`Repo::head`"
+  Kind: method
+  Role: Reads `HEAD`. A repository without one doesn't exist.
+- Crate: store
+  Item: "`Repo::missing`"
+  Kind: method
+  Role: Answers which of a list of IDs the log doesn't reach.
+- Crate: store
+  Item: "`Repo::upload`"
+  Kind: method
+  Role: Verifies and writes objects as one segment with its index.
+- Crate: store
+  Item: "`Repo::fetch`"
+  Kind: method
+  Role: Reads objects by ID, one range read per segment.
+- Crate: store
+  Item: "`Repo::operations_since`"
+  Kind: method
+  Role: Reads the operations and views after an operation.
+- Crate: store
+  Item: "`Repo::publish`"
+  Kind: method
+  Role: >
+    Builds the view with jj-lib, writes it and the operation, and moves `HEAD`
+    by compare-and-swap.
+- Crate: store
+  Item: "`server::Author`"
+  Kind: struct
+  Role: >
+    The subject and the delegation chain that go into the operation's metadata.
+- Crate: vcs
+  Item: "`gate`"
+  Kind: module
+  Role: >
+    `Gate`, the one way a request reaches a `Repo`: it looks up the principal,
+    checks the access, and records whom the span is for.
+- Crate: vcs
+  Item: "`sync`"
+  Kind: module
+  Role: >
+    The `sync/v1` routes over HTTP, with a server span per request. Each handler
+    takes a `Reader` or a `Writer` that the gate opened.
+- Crate: vcs
+  Item: "`grpc`"
+  Kind: module
+  Role: >
+    `echo/v1`, and the `RepoService`, `HistoryService`, `FileService`, and
+    `DiffService` of `source/v1` for the server, through the gate.
+- Crate: vcs
+  Item: "`auth`"
+  Kind: module
+  Role: >
+    `Principals`, the names of the `VCS_PRINCIPALS` file and their scopes, which
+    vcs trusts until the sign-in of #6.
+- Crate: "`jf`"
+  Item: "`commands`"
+  Kind: module
+  Role: >
+    `clone`, `fetch`, `push`, and `import`, added to jj-cli, and a hook that
+    lets `undo` undo a fetch.
+- Crate: "`jf`"
+  Item: "`forge`"
+  Kind: module
+  Role: >
+    `SyncClient`, the `sync/v1` client, which implements `Fetch` and `Transport`
+    and names the principal of `JJFORGE_TOKEN`.
+```
 
 External systems and their twins in `deploy/compose.yaml`: the object
 store as `seaweedfs`. vcs knows the principals of
@@ -228,24 +362,59 @@ The store crate implements three traits and registers them under the store
 type `jjforge` with `StoreFactories::add_backend`, `add_op_store`, and
 `add_op_heads_store`. `jf` passes them to `CliRunner::add_store_factories`.
 
-| Trait          | Methods jjforge implements                                                                                                                      | Over                                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `Backend`      | `read_file`, `write_file`, `read_symlink`, `write_symlink`, `read_copy`, `write_copy`, `read_tree`, `write_tree`, `read_commit`, `write_commit` | `store.v1` objects named by BLAKE3                                                                        |
-| `OpStore`      | `read_view`, `write_view`, `read_operation`, `write_operation`, `resolve_operation_id_prefix`                                                   | `op/{hash}`                                                                                               |
-| `OpHeadsStore` | `get_op_heads`, `update_op_heads`, `lock`                                                                                                       | jj-lib's `SimpleOpHeadsStore` in `jf`. vcs reads and moves `HEAD` itself, so its store refuses both calls |
+```yaml table
+- Trait: "`Backend`"
+  Methods jjforge implements: >
+    `read_file`, `write_file`, `read_symlink`, `write_symlink`, `read_copy`,
+    `write_copy`, `read_tree`, `write_tree`, `read_commit`, `write_commit`
+  Over: "`store.v1` objects named by BLAKE3"
+- Trait: "`OpStore`"
+  Methods jjforge implements: >
+    `read_view`, `write_view`, `read_operation`, `write_operation`,
+    `resolve_operation_id_prefix`
+  Over: "`op/{hash}`"
+- Trait: "`OpHeadsStore`"
+  Methods jjforge implements: "`get_op_heads`, `update_op_heads`, `lock`"
+  Over: >
+    jj-lib's `SimpleOpHeadsStore` in `jf`. vcs reads and moves `HEAD` itself, so
+    its store refuses both calls
+```
 
 jjforge maps these jj-lib types onto `store.v1`:
 
-| jj-lib type                   | Fields                                                                                                     | `store.v1`                     |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `backend::Commit`             | `parents`, `root_tree`, `conflict_labels`, `change_id`, `description`, `author`, `committer`, `secure_sig` | `Commit`                       |
-| `backend::Tree`, `TreeValue`  | entries by name, each a file, a symbolic link, or a tree                                                   | `Tree`, `TreeEntry`, `FileRef` |
-| `MergedTree`                  | a merge of tree IDs, which is how a commit holds a conflict                                                | `TreeMerge`                    |
-| `backend::CopyHistory`        | `current_path`, `parents`, `salt`                                                                          | `CopyHistory`                  |
-| `op_store::Operation`         | `view_id`, `parents`, `metadata`, `commit_predecessors`                                                    | `Operation`                    |
-| `op_store::OperationMetadata` | `time`, `description`, `hostname`, `username`, `is_snapshot`, `workspace_name`, `attributes`               | `Operation`                    |
-| `op_store::View`              | `head_ids`, `local_bookmarks`, `local_tags`, `remote_views`, `wc_commit_ids`                               | `View`                         |
-| `op_store::RemoteView`        | `bookmarks` and `tags`, each a `RemoteRef` with its target and whether it is tracked                       | `RemoteView`, `RefTarget`      |
+```yaml table
+- jj-lib type: "`backend::Commit`"
+  Fields: >
+    `parents`, `root_tree`, `conflict_labels`, `change_id`, `description`,
+    `author`, `committer`, `secure_sig`
+  "`store.v1`": "`Commit`"
+- jj-lib type: "`backend::Tree`, `TreeValue`"
+  Fields: entries by name, each a file, a symbolic link, or a tree
+  "`store.v1`": "`Tree`, `TreeEntry`, `FileRef`"
+- jj-lib type: "`MergedTree`"
+  Fields: a merge of tree IDs, which is how a commit holds a conflict
+  "`store.v1`": "`TreeMerge`"
+- jj-lib type: "`backend::CopyHistory`"
+  Fields: "`current_path`, `parents`, `salt`"
+  "`store.v1`": "`CopyHistory`"
+- jj-lib type: "`op_store::Operation`"
+  Fields: "`view_id`, `parents`, `metadata`, `commit_predecessors`"
+  "`store.v1`": "`Operation`"
+- jj-lib type: "`op_store::OperationMetadata`"
+  Fields: >
+    `time`, `description`, `hostname`, `username`, `is_snapshot`,
+    `workspace_name`, `attributes`
+  "`store.v1`": "`Operation`"
+- jj-lib type: "`op_store::View`"
+  Fields: >
+    `head_ids`, `local_bookmarks`, `local_tags`, `remote_views`, `wc_commit_ids`
+  "`store.v1`": "`View`"
+- jj-lib type: "`op_store::RemoteView`"
+  Fields: >
+    `bookmarks` and `tags`, each a `RemoteRef` with its target and whether it is
+    tracked
+  "`store.v1`": "`RemoteView`, `RefTarget`"
+```
 
 The calls jjforge makes beyond the traits:
 

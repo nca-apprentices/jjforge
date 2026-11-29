@@ -8,18 +8,29 @@ gets its line under `## Requirements` in its own spec PR.
 
 The scenarios use the seed that `mise run up` loads once
 [#6](https://github.com/nca-apprentices/jjforge/issues/6) and
-[#13](https://github.com/nca-apprentices/jjforge/issues/13) are built: an owner and a member of the organization `acme`, and an owner of
-`other`, as [ADR 0004](../adr/0004-specified-tested-built.md) decides.
+[#13](https://github.com/nca-apprentices/jjforge/issues/13) are built: an
+owner and a member of the organization `acme`, and an owner of `other`, as
+[ADR 0004](../adr/0004-specified-tested-built.md) decides.
 
 ## Requirements
 
 Each issue states its requirement and lists its functional requirements,
 each with an ID such as 25.1, which its scenario names.
 
-- [#25](https://github.com/nca-apprentices/jjforge/issues/25) Create a repository. Flow: [create a repository](#create-a-repository). Scenario: [25-repo-create.hurl](../../e2e/http/25-repo-create.hurl).
-- [#26](https://github.com/nca-apprentices/jjforge/issues/26) A repository name is unique within its organization. Flow: [create a repository](#create-a-repository). Scenario: [26-repo-name-unique.hurl](../../e2e/http/26-repo-name-unique.hurl).
-- [#27](https://github.com/nca-apprentices/jjforge/issues/27) A person sees only the organizations and repositories they belong to. Flow: the queries of [Persistence](#persistence). Scenario: [27-repo-visibility.hurl](../../e2e/http/27-repo-visibility.hurl).
-- [#28](https://github.com/nca-apprentices/jjforge/issues/28) Delete a repository. Flow: [delete a repository](#delete-a-repository). Scenario: [28-repo-delete.hurl](../../e2e/http/28-repo-delete.hurl).
+- [#25](https://github.com/nca-apprentices/jjforge/issues/25) Create a
+  repository. Flow: [create a repository](#create-a-repository). Scenario:
+  [25-repo-create.hurl](../../e2e/http/25-repo-create.hurl).
+- [#26](https://github.com/nca-apprentices/jjforge/issues/26) A repository name
+  is unique within its organization. Flow: [create a
+  repository](#create-a-repository). Scenario:
+  [26-repo-name-unique.hurl](../../e2e/http/26-repo-name-unique.hurl).
+- [#27](https://github.com/nca-apprentices/jjforge/issues/27) A person sees only
+  the organizations and repositories they belong to. Flow: the queries of
+  [Persistence](#persistence). Scenario:
+  [27-repo-visibility.hurl](../../e2e/http/27-repo-visibility.hurl).
+- [#28](https://github.com/nca-apprentices/jjforge/issues/28) Delete a
+  repository. Flow: [delete a repository](#delete-a-repository). Scenario:
+  [28-repo-delete.hurl](../../e2e/http/28-repo-delete.hurl).
 
 ## Flow
 
@@ -100,17 +111,51 @@ The paths cross two server modules and vcs. A module exposes only its
 top-level package, as [ADR 0002](../adr/0002-state-boundaries-and-tokens.md)
 decides.
 
-| Module or crate | Item                         | Kind                   | Role                                                                                                                                             |
-| --------------- | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `repos`         | `ReposController`            | class                  | Overrides the generated `ReposApi` methods, as [ADR 0003](../adr/0003-checked-code-rules.md) decides, and calls `RepoCommands` or `RepoQueries`. |
-| `repos`         | `RepoCommands`               | service                | `create` and `delete`: the policy, the storage, the row, and the event, in the order the Flow section gives.                                     |
-| `repos`         | `RepoQueries`                | service                | `get` and `list`, with the cursor of the Persistence section.                                                                                    |
-| `repos`         | `RepoRepository`             | Spring Data repository | The rows of `repos.repo`.                                                                                                                        |
-| `repos`         | `RepoStorage`                | class                  | The gRPC client of `RepoService` in vcs.                                                                                                         |
-| `repos`         | `RepoCreated`, `RepoDeleted` | event                  | Published in the transaction that changes the row.                                                                                               |
-| `repos`         | `RepoStorageListener`        | class                  | Calls `RepoStorage.delete` for each `RepoDeleted`.                                                                                               |
-| `identity`      | `Policy`                     | service                | Decides with Cedar and records each decision.                                                                                                    |
-| vcs             | `source`                     | module                 | `RepoService.CreateRepo` and `DeleteRepo`, on the store crate's `Repo::create` and `Repo::delete`.                                               |
+```yaml table
+- Module or crate: "`repos`"
+  Item: "`ReposController`"
+  Kind: class
+  Role: >
+    Overrides the generated `ReposApi` methods, as [ADR
+    0003](../adr/0003-checked-code-rules.md) decides, and calls `RepoCommands`
+    or `RepoQueries`.
+- Module or crate: "`repos`"
+  Item: "`RepoCommands`"
+  Kind: service
+  Role: >
+    `create` and `delete`: the policy, the storage, the row, and the event, in
+    the order the Flow section gives.
+- Module or crate: "`repos`"
+  Item: "`RepoQueries`"
+  Kind: service
+  Role: "`get` and `list`, with the cursor of the Persistence section."
+- Module or crate: "`repos`"
+  Item: "`RepoRepository`"
+  Kind: Spring Data repository
+  Role: The rows of `repos.repo`.
+- Module or crate: "`repos`"
+  Item: "`RepoStorage`"
+  Kind: class
+  Role: The gRPC client of `RepoService` in vcs.
+- Module or crate: "`repos`"
+  Item: "`RepoCreated`, `RepoDeleted`"
+  Kind: event
+  Role: Published in the transaction that changes the row.
+- Module or crate: "`repos`"
+  Item: "`RepoStorageListener`"
+  Kind: class
+  Role: Calls `RepoStorage.delete` for each `RepoDeleted`.
+- Module or crate: "`identity`"
+  Item: "`Policy`"
+  Kind: service
+  Role: Decides with Cedar and records each decision.
+- Module or crate: vcs
+  Item: "`source`"
+  Kind: module
+  Role: >
+    `RepoService.CreateRepo` and `DeleteRepo`, on the store crate's
+    `Repo::create` and `Repo::delete`.
+```
 
 External systems and their twins in `deploy/compose.yaml`: Postgres
 as `postgres`, the object store as `seaweedfs`, and the identity provider
