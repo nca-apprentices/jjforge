@@ -27,7 +27,7 @@
 - A setting comes from a flag first, then the environment, then the
   configuration file. `JJFORGE_ENDPOINT` names the forge to talk to.
 - `JJFORGE_TOKEN` names the principal that `jf` acts as, until `jf` signs
-  people in ([#6](https://github.com/nca-apprentices/jjforge/issues/6)).
+  people in ([#190](https://github.com/nca-apprentices/jjforge/issues/190)).
 
 ## Exit codes
 

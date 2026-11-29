@@ -61,7 +61,7 @@ services:
 
   # Keeps the repositories in the seaweedfs bucket that `bucket` creates,
   # and knows the principals of twins/principals, whose names a request
-  # carries until sign-in exists, as #6 plans.
+  # carries until vcs checks tokens, as #190 plans.
   # `jf` reaches sync/v1 on JJFORGE_SYNC_PORT, and the scenarios create
   # repositories through gRPC on JJFORGE_VCS_PORT until the server does, as
   # #25 decides.

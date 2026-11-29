@@ -501,8 +501,8 @@ Drawbacks of the chosen design:
 
 - The requirements of
   [#143](https://github.com/nca-apprentices/jjforge/issues/143) aren't
-  filed. Their sections, scenarios, and the `store.v1` and `sync/v1`
-  messages follow once they are.
+  filed. Their lines under `## Requirements`, their scenarios, and the
+  `store.v1` and `sync/v1` messages follow once they are.
 - How vcs finds repositories with pending requests after a restart without
   listing every repository. An index object per organization is the likely
   answer.

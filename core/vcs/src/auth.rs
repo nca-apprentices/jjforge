@@ -1,5 +1,5 @@
 //! Who sent a request and what it may do. vcs authenticates no one until
-//! sign-in exists, as #6 plans: a request names its principal as
+//! it checks tokens, as #190 plans: a request names its principal as
 //! `Authorization: Bearer {name}`, and the file that `VCS_PRINCIPALS` names
 //! grants each name its scopes. Without the file, vcs knows no principal and
 //! refuses every request, so a deployed vcs stays closed.

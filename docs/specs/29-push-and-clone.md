@@ -328,7 +328,7 @@ depends on jj-lib and on `object_store`, which cargo-deny checks.
   Kind: module
   Role: >
     `Principals`, the names of the `VCS_PRINCIPALS` file and their scopes, which
-    vcs trusts until the sign-in of #6.
+    vcs trusts until it checks tokens, as #190 plans.
 - Crate: "`jf`"
   Item: "`commands`"
   Kind: module
@@ -454,8 +454,8 @@ own process, and one process serves it.
 
 ## Security
 
-- vcs authenticates no one until sign-in exists, as
-  [#6](https://github.com/nca-apprentices/jjforge/issues/6) plans. It trusts
+- vcs authenticates no one until it checks tokens, as
+  [#190](https://github.com/nca-apprentices/jjforge/issues/190) plans. It trusts
   the name in `Authorization: Bearer {name}` and grants that name the scopes
   of the `VCS_PRINCIPALS` file, so it serves only a network that its users
   share, such as compose. Without the file, vcs knows no principal and

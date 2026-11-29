@@ -1,6 +1,6 @@
 # Helpers for the jf scenarios. Each person of the seed names themselves in
 # JJFORGE_TOKEN, and vcs grants the scopes of deploy/twins/principals,
-# until sign-in exists, as #6 plans.
+# until vcs checks tokens, as #190 plans.
 
 # shellcheck source=../http/vars.env
 source "$BATS_TEST_DIRNAME/../http/vars.env"

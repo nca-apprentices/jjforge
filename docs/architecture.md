@@ -37,7 +37,7 @@ flowchart TB
 vcs runs on its own as a forge with review and landing.
 [ADR 0002](adr/0002-state-boundaries-and-tokens.md) decides that every
 principal signs in to the server and proves who it is with a token. Until
-sign-in exists ([#6](https://github.com/nca-apprentices/jjforge/issues/6)),
+vcs checks tokens ([#190](https://github.com/nca-apprentices/jjforge/issues/190)),
 a request names its principal and vcs trusts the name. `jf` can also share
 a repository through the object store alone, as
 [ADR 0001](adr/0001-native-jj-without-git.md) decides.

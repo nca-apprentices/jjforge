@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 
 /**
  * Names the server's principal on every call to vcs, which authenticates no
- * one until sign-in exists, as #6 plans.
+ * one until it checks tokens, as #190 plans.
  */
 @Component
 @GlobalClientInterceptor

@@ -95,7 +95,7 @@ with SSHSIG, and needs a key that belongs to the same principal.
 ## Consequences
 
 - Sign-in comes before signing. Until
-  [#6](https://github.com/nca-apprentices/jjforge/issues/6) exists, vcs
+  [#190](https://github.com/nca-apprentices/jjforge/issues/190) is built, vcs
   checks the committer and nothing is signed.
 - `jf import` makes the importer the committer of every imported commit and
   signs it. The author and the change ID stay, and the old committer is

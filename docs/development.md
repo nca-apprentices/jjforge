@@ -75,8 +75,8 @@ Set `JJFORGE_PORT` for both when something else holds port 8080.
 
 ## Principals
 
-vcs authenticates no one until sign-in exists, as
-[#6](https://github.com/nca-apprentices/jjforge/issues/6) plans. A request
+vcs authenticates no one until it checks tokens, as
+[#190](https://github.com/nca-apprentices/jjforge/issues/190) plans. A request
 names its principal, and vcs grants the scopes that
 `deploy/twins/principals` gives that name. `jf` sends the name in
 `JJFORGE_TOKEN`:

@@ -44,7 +44,7 @@ spec:
             {{- with .Values.vcs.sync.store }}
             # Sync of ADR 0001: the repositories in the object store, jj's
             # index in the cache. vcs gets no principals, so it refuses every
-            # request until sign-in exists, as #6 plans.
+            # request until it checks tokens, as #190 plans.
             - name: VCS_STORE
               value: {{ . | quote }}
             - name: VCS_SYNC_ADDR
