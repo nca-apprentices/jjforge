@@ -49,8 +49,6 @@ and [jj's design docs](https://github.com/jj-vcs/jj/blob/main/docs/design_doc_bl
    The issue groups them under `Works`, `Refuses`, `Never`, and `Web app`,
    and a refusal may say what it guards against. A Bats test name, or the
    comment that precedes a Hurl request, starts with the ID it checks.
-   Pages written before this rule hold a section per requirement instead,
-   headed `## <name> (#<n>)`.
 7. `## Out of scope`, optional: what a reader could expect from the epic but
    won't get, each with the epic or the decision that covers it instead.
 8. `## Flow`: each write path as numbered steps from its operation, with

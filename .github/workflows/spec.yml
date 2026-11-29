@@ -31,8 +31,7 @@ jobs:
         with:
           install_args: node pnpm github:oasdiff/oasdiff
       # A build PR closes its requirement, and a spec page on the base branch
-      # must already list it, or head a section with it on an older page, as
-      # ADR 0004 decides.
+      # must already list it, as ADR 0004 decides.
       # Its page has no open questions left, and the PR builds it, so its
       # scenarios are no longer pending. A closed task or bug needs neither.
       - name: Every closed requirement is specified and built
@@ -43,7 +42,7 @@ jobs:
             if [[ $(gh issue view "$n" --json issueType -q .issueType.name) != Requirement ]]; then
               continue
             fi
-            listed="^(##+ .*\\(#$n\\)|- \\[#$n\\]\\()"
+            listed="^- \\[#$n\\]\\("
             if ! git grep -qE "$listed" "origin/$BASE" -- 'docs/specs/*.md'; then
               echo "::error::#$n closes with this PR, but no spec page on $BASE lists #$n"
               exit 1
