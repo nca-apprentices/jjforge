@@ -26,6 +26,10 @@ AuthorizationServerMetadata:
     keys_uri:
       type: string
       format: uri
+    sync_endpoint:
+      type: string
+      format: uri
+      description: The base of every clone address. `jf` sends its token there and to the issuer, and nowhere else.
     scopes_supported:
       type: array
       items:
@@ -65,10 +69,42 @@ DeviceAuthorizationRequest:
     client_id:
       type: string
       maxLength: 256
+    org:
+      type: string
+      pattern: ^[a-z0-9][a-z0-9-]{0,38}$
+      description: The organization whose provider confirms the sign-in. Missing, the request fails with `invalid_request`.
     scope:
       type: string
       maxLength: 256
   description: The client that starts a device sign-in.
+
+DeviceDecision:
+  type: object
+  required:
+    - decision
+  properties:
+    decision:
+      type: string
+      enum:
+        - approve
+        - deny
+  description: What the signed-in person decides about a device sign-in.
+
+PendingDevice:
+  type: object
+  required:
+    - client
+    - scope
+    - expiresAt
+  properties:
+    client:
+      type: string
+    scope:
+      type: string
+    expiresAt:
+      type: string
+      format: date-time
+  description: A device sign-in that waits for its person to approve or deny it.
 
 KeySet:
   type: object
