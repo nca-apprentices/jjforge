@@ -111,7 +111,10 @@ modules add.
 - The CloudNativePG operator runs Postgres in the cluster and backs it up to
   the object store, with point-in-time recovery.
 - The organization leads every key and index, IDs are UUIDv7, and a
-  transaction stays within one tenant. A list answers one page, with an
+  transaction stays within one tenant. Principals, their identities, and
+  their sessions are the exception: a person belongs to several
+  organizations, so their keys don't start with one, and a sign-in writes
+  them in one transaction with a row of the organization. A list answers one page, with an
   opaque `next` cursor while more pages exist. It never answers an offset or
   a total count.
 
@@ -157,8 +160,10 @@ modules add.
 
 - The server issues every token. A person signs in through the
   organization's provider, in a browser or with `jf login` in a terminal.
-  On a machine without a browser, `jf login` uses the device flow of
-  RFC 8628.
+  `jf login` uses the device flow of RFC 8628.
+- The provider proves who a person is, and the server discards the
+  provider's token. Every client of jjforge gets the forge's own tokens,
+  so no component trusts a provider directly.
 - A token is a JWT that the server signs. Its subject names the principal,
   its expiry bounds the access, and its claims carry the scopes and the
   delegation chain. An agent gets a narrower token for minutes.
@@ -173,7 +178,13 @@ modules add.
 - jjforge stores no passwords. Cedar holds the server's policy, and every
   decision is recorded with the policy that made it. The landing rules live
   in the repository.
-- Revocation takes effect when the token expires.
+- An access token lives minutes. A session lives a working day, and a
+  refresh token that works once renews its access token until the
+  session ends. A refresh token used twice ends its session.
+- The server checks the session of each token it receives, so a revoked
+  session stops at the server at once. vcs checks only the signature and
+  the expiry, so a revoked session stops at vcs when its last access
+  token expires.
 
 ## Consequences
 

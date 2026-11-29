@@ -127,17 +127,25 @@ services:
     environment:
       WEED_JWT_FILER_SIGNING_KEY: twin-only-key-that-signs-nothing-real
 
-  # The OpenID Connect provider of each organization, one issuer per
-  # organization, such as http://oidc:8080/acme, for the server's sign-in
-  # of #6.
+  # The identity providers of #6: one OIDC issuer per organization, such as
+  # http://oidc.localhost:8090/acme, and the issuer `github`, which stands in
+  # for GitHub in #193. The twin takes its issuer from the address of a
+  # request, so the browser and the server must reach it under one name and
+  # port. A name under localhost reaches the host on the host, and the alias
+  # reaches the twin in the containers.
   oidc:
     image: ghcr.io/navikt/mock-oauth2-server:6.0.5
     environment:
       JSON_CONFIG_PATH: /config/oidc.json
+      SERVER_PORT: ${JJFORGE_OIDC_PORT:-8090}
     volumes:
       - ./twins/oidc.json:/config/oidc.json:ro
     ports:
-      - "${JJFORGE_OIDC_PORT:-8090}:8080"
+      - "${JJFORGE_OIDC_PORT:-8090}:${JJFORGE_OIDC_PORT:-8090}"
+    networks:
+      default:
+        aliases:
+          - oidc.localhost
 
   # The trace store of ADR 0005. In the cluster an OpenTelemetry Collector
   # stands in front of it, and here both binaries write to it. `mise run e2e`
