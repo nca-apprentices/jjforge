@@ -9,6 +9,13 @@ body:
     id: statement
     attributes:
       label: Statement
-      description: What a person can do, in one or two sentences. The spec page of the epic says the rest.
+      description: What a person can do, in one or two sentences. It names no endpoint, command, or technology.
     validations:
       required: true
+  - type: textarea
+    id: functional-requirements
+    attributes:
+      label: Functional requirements
+      description: The spec PR of the epic fills this in. The spec page of the epic says the design.
+    validations:
+      required: false

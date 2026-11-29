@@ -53,21 +53,11 @@ stateDiagram-v2
     <state> --> <state>: <event>
 ```
 
-## <What a person can do> (#<n>)
+## Requirements
 
-[#<n>](https://github.com/nca-apprentices/jjforge/issues/<n>) states the
-requirement.
-
-| ID      | Functional requirement                                              |
-| ------- | ------------------------------------------------------------------- |
-| <n>.1   | <Command or route> <does what>. <Refusal: status `problem code`.>    |
-
-- Operations: <routes and `jf` commands>.
-- Types: <proto messages, API schemas, and items of the Architecture and
-  Libraries sections>.
-- Flow: [<path>](#<path>).
-
-Scenario: [<n>-<slug>.<hurl|bats>](../../e2e/<http|cli>/<n>-<slug>.<hurl|bats>).
+- [#<n>](https://github.com/nca-apprentices/jjforge/issues/<n>) <What a
+  person can do>. Flow: [<path>](#<path>). Scenario:
+  [<n>-<slug>.<hurl|bats>](../../e2e/<http|cli>/<n>-<slug>.<hurl|bats>).
 
 ## Out of scope
 
@@ -164,4 +154,36 @@ Drawbacks of the chosen design:
 ## Open questions
 
 - <Question.> <The issue that answers it.>
+````
+
+## Requirement issue
+
+Below its statement, each requirement issue gets this, in plain words:
+
+````markdown
+### Functional requirements
+
+<What the person gets, and how it works, in a few sentences.>
+
+Works:
+
+- **<n>.1** <Command or route> <does what>.
+
+Refuses:
+
+- **<n>.2** <Bad input> gets <status> `<problem code>`. <What it guards
+  against.>
+
+Never:
+
+- **<n>.3** <A storage or logging rule.>
+
+Web app:
+
+- **<n>.4** <What the page does.>
+
+### Scenario
+
+[<n>-<slug>.<hurl|bats>](https://github.com/nca-apprentices/jjforge/blob/main/e2e/<http|cli>/<n>-<slug>.<hurl|bats>)
+and the [spec page](https://github.com/nca-apprentices/jjforge/blob/main/docs/specs/<epic>-<slug>.md).
 ````

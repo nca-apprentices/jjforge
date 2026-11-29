@@ -4,88 +4,22 @@ The repositories of [#23](https://github.com/nca-apprentices/jjforge/issues/23).
 The server's `repos` module owns the Postgres schema `repos`, as
 [ADR 0002](../adr/0002-state-boundaries-and-tokens.md) decides. The organization
 requirement, [#24](https://github.com/nca-apprentices/jjforge/issues/24),
-gets its section in its own spec PR.
+gets its line under `## Requirements` in its own spec PR.
 
 The scenarios use the seed that `mise run up` loads once
 [#6](https://github.com/nca-apprentices/jjforge/issues/6) and
 [#13](https://github.com/nca-apprentices/jjforge/issues/13) are built: an owner and a member of the organization `acme`, and an owner of
 `other`, as [ADR 0004](../adr/0004-specified-tested-built.md) decides.
 
-## Create a repository (#25)
+## Requirements
 
-[#25](https://github.com/nca-apprentices/jjforge/issues/25) states the
-requirement.
+Each issue states its requirement and lists its functional requirements,
+each with an ID such as 25.1, which its scenario names.
 
-| ID   | Functional requirement                                                                                                               |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 25.1 | `createRepo` by an owner answers 201 with the `Repo`, whose `cloneUrl` is `https://{host}/sync/v1/{orgId}/{repoId}`.                 |
-| 25.2 | vcs writes the repository's `HEAD` at the root operation before the server answers, so `GET {cloneUrl}/head` answers 200 at once.    |
-| 25.3 | A member of the organization reads the new repository with `getRepo`.                                                                |
-| 25.4 | A member who isn't an owner gets 403 `forbidden`, as [#15](https://github.com/nca-apprentices/jjforge/issues/15) decides.            |
-
-- Operations: `createRepo`, `getRepo`, `RepoService.CreateRepo`, and
-  `GET {cloneUrl}/head`.
-- Types: `RepoCreate`, `Repo`, `Problem`, `source.v1.CreateRepoRequest`,
-  and the `repos` module's `RepoCommands` and `RepoCreated`.
-- Flow: [create a repository](#create-a-repository).
-
-Scenario: [25-repo-create.hurl](../../e2e/http/25-repo-create.hurl).
-
-## A repository name is unique within its organization (#26)
-
-[#26](https://github.com/nca-apprentices/jjforge/issues/26) states the
-requirement.
-
-| ID   | Functional requirement                                                                                                  |
-| ---- | ----------------------------------------------------------------------------------------------------------------------- |
-| 26.1 | `createRepo` with a name the organization already holds answers 409 `name_taken` and inserts no row.                    |
-| 26.2 | `createRepo` with a name another organization holds answers 201.                                                        |
-| 26.3 | The unique index on `(org_id, name)` decides, so two creates of one name at once answer one 201 and one 409.            |
-
-- Operations: `createRepo`.
-- Types: `RepoCreate`, `Problem`, and the `repos.repo` table.
-- Flow: [create a repository](#create-a-repository), step 3.
-
-Scenario: [26-repo-name-unique.hurl](../../e2e/http/26-repo-name-unique.hurl).
-
-## A person sees only the organizations and repositories they belong to (#27)
-
-[#27](https://github.com/nca-apprentices/jjforge/issues/27) states the
-requirement.
-
-| ID   | Functional requirement                                                                                                            |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 27.1 | `getOrg`, `listRepos`, and `getRepo` by a principal outside the organization answer 404 `not_found`, never 403.                   |
-| 27.2 | `listOrgs` answers only the organizations the principal belongs to.                                                               |
-| 27.3 | `listRepos` by a member answers the organization's repositories in creation order, one page at a time, with an opaque `next`.     |
-
-- Operations: `listOrgs`, `getOrg`, `listRepos`, and `getRepo`.
-- Types: `OrgPage`, `Org`, `RepoPage`, `Repo`, `Problem`, and the `repos`
-  module's `RepoQueries`.
-- Flow: the [Persistence](#persistence) section gives the queries.
-
-Scenario: [27-repo-visibility.hurl](../../e2e/http/27-repo-visibility.hurl).
-
-## Delete a repository (#28)
-
-[#28](https://github.com/nca-apprentices/jjforge/issues/28) states the
-requirement.
-
-| ID   | Functional requirement                                                                                                           |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 28.1 | `deleteRepo` by an owner answers 204, after one transaction deletes the row and publishes `RepoDeleted`.                         |
-| 28.2 | Afterwards `getRepo` answers 404 `not_found`, and `createRepo` with the same name answers 201.                                   |
-| 28.3 | A second `deleteRepo` answers 404 `not_found`.                                                                                   |
-| 28.4 | A member who isn't an owner gets 403 `forbidden`, as [#15](https://github.com/nca-apprentices/jjforge/issues/15) decides.        |
-| 28.5 | The listener of `RepoDeleted` removes everything under `t/{org}/r/{repo}/` through `RepoService.DeleteRepo`, retried until done. |
-
-- Operations: `deleteRepo`, `getRepo`, `createRepo`, and
-  `RepoService.DeleteRepo`.
-- Types: `Problem`, `source.v1.DeleteRepoRequest`, and the `repos` module's
-  `RepoCommands`, `RepoDeleted`, and `RepoStorageListener`.
-- Flow: [delete a repository](#delete-a-repository).
-
-Scenario: [28-repo-delete.hurl](../../e2e/http/28-repo-delete.hurl).
+- [#25](https://github.com/nca-apprentices/jjforge/issues/25) Create a repository. Flow: [create a repository](#create-a-repository). Scenario: [25-repo-create.hurl](../../e2e/http/25-repo-create.hurl).
+- [#26](https://github.com/nca-apprentices/jjforge/issues/26) A repository name is unique within its organization. Flow: [create a repository](#create-a-repository). Scenario: [26-repo-name-unique.hurl](../../e2e/http/26-repo-name-unique.hurl).
+- [#27](https://github.com/nca-apprentices/jjforge/issues/27) A person sees only the organizations and repositories they belong to. Flow: the queries of [Persistence](#persistence). Scenario: [27-repo-visibility.hurl](../../e2e/http/27-repo-visibility.hurl).
+- [#28](https://github.com/nca-apprentices/jjforge/issues/28) Delete a repository. Flow: [delete a repository](#delete-a-repository). Scenario: [28-repo-delete.hurl](../../e2e/http/28-repo-delete.hurl).
 
 ## Flow
 

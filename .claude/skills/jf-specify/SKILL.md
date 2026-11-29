@@ -28,10 +28,11 @@ design half.
    [the template](../../../docs/adr/0000-template.md) in the same PR.
    Write Summary and Motivation last. Done when a reader of the design half
    alone can say what is stored, what moves each state, and why.
-4. **Requirements.** Each requirement section links its issue and derives
-   its functional requirements, operations, and types from it, as the
-   format in the README gives. Done when every functional requirement names
-   a command or a route, what it does, and each refusal.
+4. **Requirements.** List each requirement under `## Requirements` on the
+   page, and write its functional requirements into its issue below the
+   statement, with `gh issue edit`, in the form that the end of
+   [template.md](template.md) gives. Done when every functional requirement
+   names a command or a route, what it does, and each refusal.
 5. **Reference half.** Fill Flow, Persistence, Architecture, and Failures,
    with a sequence diagram per write path that crosses binaries. Every
    refusal sits at the step that makes it, with its problem code. Add
