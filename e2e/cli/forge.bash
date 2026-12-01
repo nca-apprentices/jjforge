@@ -52,3 +52,19 @@ copy() {
     >"$BATS_TEST_TMPDIR/$person.toml"
   JJ_CONFIG="$BATS_TEST_TMPDIR/$person.toml" JJFORGE_TOKEN=$person "$@"
 }
+
+# Signs a person of the seed in through the web app's flow at the OIDC mock,
+# such as `sign_in acme-member acme`, and prints the answer of
+# `/oauth/token`. The verifier is the example of RFC 7636.
+sign_in() {
+  local user=$1 org=$2 provider callback code
+  provider=$(curl -fsS -o /dev/null -w '%{redirect_url}' -G "$JJFORGE_ENDPOINT/oauth/authorize" \
+    -d response_type=code -d client_id=web --data-urlencode "redirect_uri=$JJFORGE_ENDPOINT/callback" \
+    -d state=scenario -d "org=$org" -d code_challenge_method=S256 \
+    -d code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM)
+  callback=$(curl -fsS -o /dev/null -w '%{redirect_url}' --data-urlencode "username=$user" "$provider")
+  code=$(curl -fsS -o /dev/null -w '%{redirect_url}' "$callback" | sed -E 's/.*[?&]code=([^&]+).*/\1/')
+  curl -fsS "$JJFORGE_ENDPOINT/oauth/token" -d grant_type=authorization_code -d client_id=web \
+    -d "code=$code" --data-urlencode "redirect_uri=$JJFORGE_ENDPOINT/callback" \
+    -d code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+}
