@@ -18,3 +18,19 @@ naming:
     active: true
     maximumFunctionNameLength: 30
     excludes: ["**/test/**"]
+complexity:
+  # A controller's operations take the parameters that the generated
+  # interface gives them, as ADR 0008 decides, so their count isn't the
+  # controller's to choose.
+  LongParameterList:
+    active: true
+    excludes: ["**/test/**", "**/web/*Controller.kt"]
+comments:
+  # A module's API states its contract in KDoc, as ADR 0008 decides. The
+  # API is the top-level package of each module.
+  UndocumentedPublicClass:
+    active: true
+    includes: ["**/src/main/kotlin/dev/nca/jjforge/*/*.kt"]
+  UndocumentedPublicFunction:
+    active: true
+    includes: ["**/src/main/kotlin/dev/nca/jjforge/*/*.kt"]
