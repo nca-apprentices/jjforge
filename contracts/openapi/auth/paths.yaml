@@ -19,6 +19,7 @@ metadata:
               device_authorization_endpoint: https://jjforge.example/oauth/device
               revocation_endpoint: https://jjforge.example/oauth/revoke
               keys_uri: https://jjforge.example/oauth/keys
+              sync_endpoint: https://jjforge.example/sync/v1
               scopes_supported:
                 - read
                 - write
@@ -252,6 +253,7 @@ device:
             $ref: schemas.yaml#/DeviceAuthorizationRequest
           example:
             client_id: jf
+            org: acme
             scope: read write
     responses:
       "200":
@@ -263,12 +265,71 @@ device:
             example:
               device_code: GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS
               user_code: WDJB-MJHT
-              verification_uri: https://jjforge.example/device
-              verification_uri_complete: https://jjforge.example/device?user_code=WDJB-MJHT
+              verification_uri: http://localhost:8080/device
+              verification_uri_complete: http://localhost:8080/device?user_code=WDJB-MJHT
               expires_in: 900
               interval: 5
       "400":
         $ref: ../common/responses.yaml#/OAuthFailure
+
+device-authorization:
+  get:
+    tags:
+      - auth
+    operationId: getDeviceAuthorization
+    summary: Show a device sign-in that waits for its person
+    parameters:
+      - &userCode
+        name: userCode
+        in: path
+        required: true
+        description: The code that `jf` shows, in either case, with or without the dash.
+        schema:
+          type: string
+          pattern: ^[A-Za-z]{4}-?[A-Za-z]{4}$
+        example: WDJB-MJHT
+    responses:
+      "200":
+        description: The client and the scope that wait.
+        content:
+          application/json:
+            schema:
+              $ref: schemas.yaml#/PendingDevice
+            example:
+              client: jf
+              scope: read write
+              expiresAt: "2026-12-01T08:15:00Z"
+      "400":
+        $ref: ../common/responses.yaml#/Invalid
+      "401":
+        $ref: ../common/responses.yaml#/Unauthenticated
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
+  put:
+    tags:
+      - auth
+    operationId: setDeviceAuthorization
+    summary: Approve or deny a device sign-in
+    description: An approval gives the device a session of the request's principal. The token is the only proof, so a form on another site can't approve a device.
+    parameters:
+      - *userCode
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: schemas.yaml#/DeviceDecision
+          example:
+            decision: approve
+    responses:
+      "204":
+        description: There is no content to send for this request, but the headers may be useful.
+      "400":
+        $ref: ../common/responses.yaml#/Invalid
+      "401":
+        $ref: ../common/responses.yaml#/Unauthenticated
+      "404":
+        $ref: ../common/responses.yaml#/NotFound
 
 keys:
   get:

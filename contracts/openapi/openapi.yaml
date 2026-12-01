@@ -62,6 +62,8 @@ paths:
     $ref: echo/paths.yaml#/echo
   /api/v1/me:
     $ref: auth/paths.yaml#/me
+  /api/v1/me/device-authorizations/{userCode}:
+    $ref: auth/paths.yaml#/device-authorization
   /api/v1/me/sessions:
     $ref: auth/paths.yaml#/sessions
   /api/v1/me/sessions/{session}:
