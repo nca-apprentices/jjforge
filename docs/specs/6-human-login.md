@@ -269,8 +269,8 @@ for clients that hold no cookies, such as `jf`. The web app ignores it.
 
 ### Revoke
 
-1. `DELETE /api/v1/me/sessions/{id}` ends an open session of the person.
-   Refused: 404 `not_found`.
+1. `DELETE /api/v1/me/sessions/{id}` locks the row of an open session of
+   the person and ends it. Refused: 404 `not_found`.
 2. `POST /oauth/revoke` ends the session whose refresh token it gets, in
    the field `token` or else in the cookie, clears the cookie, and answers
    200 whether one matched or not.
@@ -291,7 +291,9 @@ so a 401 carries its `traceresponse` header, as ADR 0005 decides.
    signature, `iss`, `aud`, `nbf`, and `exp` hold, with 5 seconds of skew.
 2. `sid` names a session that is neither revoked nor ended.
 3. Each failure answers 401 `unauthenticated`. A request moves the
-   session's `last_used_at` when it is more than a minute old.
+   session's `last_used_at` when it is more than a minute old, with an
+   update of that column alone, so a revoke or a refresh that commits
+   meanwhile stays.
 
 ### Connect a provider
 
@@ -433,7 +435,9 @@ claims. The server reads discovery itself, so it leaves
 
 - Each code, state, nonce, and refresh token is 32 random bytes.
 - The server drops the provider's tokens at once.
-- No log line holds a token, a code, a secret, or a verifier.
+- No log line holds a token, a code, a secret, or a verifier. The web app's
+  access log names a path without its query or referrer, since both carry
+  the codes of a sign-in.
 - The refresh cookie is `HttpOnly`, so a script injected into the web app
   can't read it and carry it away. `SameSite=Strict` keeps another site from
   sending it, so no other page can refresh or revoke with it.
@@ -461,7 +465,8 @@ again. A tab that refreshes after another finds the newer cookie.
   `iss`, `aud`, `exp`, or `nonce`, one at a time.
 - A test of `Sessions` with a moving clock refreshes at hour 11 and gets a
   token that ends at hour 12, and gets `invalid_grant` at hour 12 (11.5). It
-  also moves `lastUsedAt` once a minute at most (10.4).
+  also moves `lastUsedAt` once a minute at most (10.4), and a revoke that
+  holds the row while a request checks it stays (11.16).
 - A test of `Connections` finds the secret encrypted in the table, keeps it
   when a request has none (7.3), and refuses a document that names another
   issuer (7.4).
