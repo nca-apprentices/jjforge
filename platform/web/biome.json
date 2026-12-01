@@ -242,6 +242,49 @@
       ]
     },
     {
+      "includes": ["app/**", "!app/src/routes/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": {
+                    "importNames": ["useState", "useEffect"],
+                    "message": "Every kind of browser state belongs to the library that owns it: TanStack Form owns a form, TanStack Query owns what a source answered, and TanStack Router owns what the address selects. A lazy singleton, such as a router, is constructed outside the component."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Use the package name (@jjforge/*) instead of a parent-relative import. A relative path escapes the package boundary."
+                  },
+                  {
+                    "group": ["**/*.css"],
+                    "message": "Only @jjforge/ui writes styles. Use or add a component there (ADR 0003)."
+                  },
+                  {
+                    "group": [
+                      "tailwindcss",
+                      "tailwindcss/**",
+                      "@tailwindcss/*",
+                      "@tailwindcss/*/**"
+                    ],
+                    "message": "Only @jjforge/ui uses Tailwind. Use or add a component there (ADR 0003)."
+                  },
+                  {
+                    "group": ["@jjforge/feature-*", "@jjforge/feature-*/**"],
+                    "message": "Only a route file in app/src/routes/ mounts a feature's page (ADR 0008)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["shared/api/src/contract.gen.ts"],
       "assist": {
         "enabled": false

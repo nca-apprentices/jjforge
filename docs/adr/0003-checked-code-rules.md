@@ -107,7 +107,6 @@ top-level one, and `ArchitectureTest` holds each layer to the arrows below.
 
 ```mermaid
 flowchart LR
-    web --> application
     application --> persistence
     application --> client
     web --> domain
@@ -118,7 +117,8 @@ flowchart LR
 
 Every layer may use its module's API and the API of each module that
 `ModuleMetadata` allows. The API uses no layer. A layer may hold packages of
-its own.
+its own. `web` reaches `application` only through the API, as
+[ADR 0008](0008-entry-points-hold-no-logic.md) decides.
 
 ### The server, in `gradle build`
 
@@ -132,6 +132,10 @@ its own.
 | A module depends only on the modules that `allowedDependencies` in its `ModuleMetadata` names, and names none until a requirement needs one                                            | `ModulesTest`, Spring Modulith  |
 | [Server modules](../modules.md) shows the module graph of the code                                                                                                                     | `ModulesTest`                   |
 | Modules talk through events. A listener is an `@ApplicationModuleListener`, never an `@EventListener`                                                                                  | `ArchitectureTest`, ArchUnit    |
+| A module's API names only API types, Kotlin and Java types, and the APIs it may use, as ADR 0008 decides                                                                               | `ArchitectureTest`, ArchUnit    |
+| A controller method calls at most one method of its module's API, as ADR 0008 decides                                                                                                  | `ArchitectureTest`, ArchUnit    |
+| A controller declares only overrides of its generated interface, and a service only public methods of its module's API, as ADR 0008 decides                                           | `ArchitectureTest`, ArchUnit    |
+| Every public type and function of a module's API has KDoc, as ADR 0008 decides                                                                                                         | detekt 2                        |
 | HTTP calls go through `RestClient`, SQL through `JdbcClient` or Spring Data, and time through `java.time`                                                                              | `ArchitectureTest`, ArchUnit    |
 | A module's migrations live in `db/migration/<module>` and name only its schema. Every table lives in a module's schema, apart from the event publication registry and Flyway's history | `SchemasTest`, against Postgres |
 | Complexity, naming, and likely bugs                                                                                                                                                    | detekt 2                        |
@@ -179,6 +183,8 @@ flowchart LR
 
 - Only `@jjforge/api` calls `fetch`. Apps and features use its generated
   client.
+- Only a route file in `app/src/routes/` imports a feature, as
+  [ADR 0008](0008-entry-points-hold-no-logic.md) decides.
 - Every dependency version lives in the catalog in
   `platform/web/pnpm-workspace.yaml`, and strict catalog mode makes `pnpm add`
   write there too. The workspace
