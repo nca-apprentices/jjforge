@@ -96,10 +96,10 @@ GET {{server}}/api/v1/me/sessions
 Authorization: Bearer {{access_a}}
 HTTP 200
 [Captures]
-session_a: jsonpath "$.items[?(@.current == true)].id" nth 0
+session_a: jsonpath "$.items[?(@.current == true)].id"
 [Asserts]
 jsonpath "$.items[*].id" includes "{{session_b}}"
-jsonpath "$.items[?(@.id == '{{session_b}}')].current" nth 0 == false
+jsonpath "$.items[?(@.id == '{{session_b}}')].current" == false
 
 # 10.2 The list comes in pages.
 GET {{server}}/api/v1/me/sessions?limit=1

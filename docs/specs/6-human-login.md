@@ -82,11 +82,20 @@ Both swaps have their own state and PKCE pair. The server also sends a
 nonce in step 2 and checks the ID token's signature with the provider's
 `/jwks` keys in step 4. The web app then shows `acme-member`.
 
+### Stay signed in
+
+The web app keeps the access token in memory, and the server keeps the
+refresh token in the cookie `jjforge_refresh`, which no script can read.
+`acme-owner` reloads the page, and the web app renews the access token
+through the cookie, so they stay signed in. The home page `/` shows their
+name and their organizations, `acme` as owner.
+
 ### End a session
 
 `/settings/sessions` lists every session of the person, such as the
 laptop's and the phone's. Revoke ends one. The server then refuses its
-access token at once, and its refresh token gets no new one.
+access token at once, and its refresh token gets no new one. Sign out
+revokes the session of the cookie and clears the cookie.
 
 ### Try it
 
@@ -94,7 +103,8 @@ access token at once, and its refresh token gets no new one.
 2. Open `http://localhost:8080/sign-in`, enter `acme`, and press Sign in.
 3. The OIDC mock shows its login form. Enter `acme-owner` as the user name. It
    asks for no password.
-4. The web app shows `acme-owner`.
+4. The web app shows `acme-owner` and the organization `acme`.
+5. Reload the page. The web app still shows `acme-owner`.
 
 The discovery document of the OIDC mock is at
 `http://oidc.localhost:8090/acme/.well-known/openid-configuration`.
@@ -149,7 +159,8 @@ each with an ID such as 8.7, which its scenario names.
 
 - [#8](https://github.com/nca-apprentices/jjforge/issues/8) Sign in with the
   browser. Flow: [sign in with the browser](#sign-in-with-the-browser), [a
-  request to the server](#a-request-to-the-server). Scenario:
+  request to the server](#a-request-to-the-server), [list the
+  organizations](#list-the-organizations). Scenario:
   [8-browser-sign-in.hurl](../../e2e/http/8-browser-sign-in.hurl).
 - [#10](https://github.com/nca-apprentices/jjforge/issues/10) List and revoke
   sessions. Flow: [revoke](#revoke). Scenario:
@@ -178,7 +189,7 @@ issues of #6 name who is A and who is B. Each step starts with
      1. The migration of the schema `identity`, and the `seed` profile.
      2. The signing keys, and the metadata.
      3. The three `/oauth` routes.
-     4. `BearerFilter`, and `/api/v1/me`.
+     4. `BearerInterceptor`, and `/api/v1/me`.
    - B builds the compose settings of [Architecture](#architecture),
      `/sign-in`, and `/callback`, in a PR on top of A's branch.
 3. Then B builds #10, and A builds #11 and then #7. #10 and #11 both
@@ -238,7 +249,9 @@ A migration takes the next free Flyway version when its PR merges.
 
 ### Refresh
 
-1. The token is `jfr_{session}_{secret}`. Lock the session's row. Refused:
+1. The token is `jfr_{session}_{secret}`, from the field `refresh_token`,
+   or from the cookie `jjforge_refresh` when the field is missing. Refused:
+   `invalid_request` when neither holds one. Lock the session's row. Refused:
    `invalid_grant` when it is unknown, revoked, or ended.
 2. A token that matches `previous_hash` was used twice: end the session.
    Refused: `invalid_grant`. A token that matches neither hash: refused
@@ -246,16 +259,33 @@ A migration takes the next free Flyway version when its PR merges.
 3. Move `refresh_hash` to `previous_hash`, store the hash of a new secret,
    and answer a new access token, in one transaction.
 
+### The refresh cookie
+
+Each answer of `POST /oauth/token` that carries a refresh token also sets
+the cookie `jjforge_refresh` to it, with `HttpOnly`, `SameSite=Strict`,
+`Path=/oauth`, a `Max-Age` that ends with the session, and `Secure` when
+`JJFORGE_PUBLIC_URL` is `https`. The answer still carries the refresh token,
+for clients that hold no cookies, such as `jf`. The web app ignores it.
+
 ### Revoke
 
 1. `DELETE /api/v1/me/sessions/{id}` ends an open session of the person.
    Refused: 404 `not_found`.
-2. `POST /oauth/revoke` ends the session whose refresh token it gets, and
-   answers 200 whether one matched or not.
+2. `POST /oauth/revoke` ends the session whose refresh token it gets, in
+   the field `token` or else in the cookie, clears the cookie, and answers
+   200 whether one matched or not.
+
+### List the organizations
+
+`GET /api/v1/orgs` answers the organizations whose member the caller is,
+with the caller's role in each, ordered by name. `next` is the name of the
+last one, and a page starts after it.
 
 ### A request to the server
 
-`BearerFilter` runs before every operation that the contract protects.
+`BearerInterceptor` runs before every operation that the contract
+protects. It runs as a Spring MVC interceptor, after every servlet filter,
+so a 401 carries its `traceresponse` header, as ADR 0005 decides.
 
 1. The header is `Authorization: Bearer {token}`, and the token's
    signature, `iss`, `aud`, `nbf`, and `exp` hold, with 5 seconds of skew.
@@ -344,20 +374,20 @@ the user name `acme-owner`, for 8.16.
   Item: OidcProvider
   Role: Read discovery, swap code X, and check the ID token.
 - Part: server, identity
-  Item: SignIns, Sessions, Connections
-  Role: The steps of the Flow section, each write in one transaction.
+  Item: SignIns, Sessions, Connections, Orgs
+  Role: The steps of the Flow section, each write in one transaction. Sessions swaps code Y.
 - Part: server, identity
   Item: TokenSigner, SigningKeys
   Role: Sign and check jjforge's access tokens.
 - Part: server, identity
-  Item: BearerFilter
+  Item: BearerInterceptor
   Role: Checks the token of each request.
 - Part: server, identity
   Item: Seed, Expiry
   Role: Load `deploy/twins/seed.yaml`, and delete expired rows.
 - Part: web
-  Item: /sign-in, /callback, /settings/sessions
-  Role: The pages of the Web app items. Tokens stay in memory.
+  Item: /, /sign-in, /callback, /settings/sessions
+  Role: The pages of the Web app items. The access token stays in memory.
 ```
 
 The server's settings, which compose sets:
@@ -404,6 +434,9 @@ claims. The server reads discovery itself, so it leaves
 - Each code, state, nonce, and refresh token is 32 random bytes.
 - The server drops the provider's tokens at once.
 - No log line holds a token, a code, a secret, or a verifier.
+- The refresh cookie is `HttpOnly`, so a script injected into the web app
+  can't read it and carry it away. `SameSite=Strict` keeps another site from
+  sending it, so no other page can refresh or revoke with it.
 
 ## Failures
 
@@ -416,9 +449,13 @@ no client holds. It ends after 12 hours and shows in the person's list.
 A client that loses the answer of a refresh holds a used refresh token. Its
 next refresh ends the session, and the person signs in again.
 
+Two tabs that refresh through the cookie at the same moment send the same
+secret, so the second refresh ends the session, and the person signs in
+again. A tab that refreshes after another finds the newer cookie.
+
 ## Tests
 
-- A test of `SignIns` with a moving clock swaps code Y after 61 seconds and
+- A test of `Sessions` with a moving clock swaps code Y after 61 seconds and
   gets `invalid_grant` (8.10).
 - A test of `OidcProvider` refuses an ID token with a wrong signature,
   `iss`, `aud`, `exp`, or `nonce`, one at a time.
@@ -431,8 +468,9 @@ next refresh ends the session, and the person signs in again.
 - A test finds no column for a password or a token of the provider (8.19).
 - Vitest tests of the web app, with a mocked API: `/sign-in` starts the
   sign-in, `/callback` shows the name, and a 401 returns to `/sign-in`
-  (8.20 to 8.22). `/settings/sessions` revokes a session (10.8). The web app
-  renews a token and signs out (11.10).
+  (8.20 to 8.22). `/` shows the organizations (8.24).
+  `/settings/sessions` revokes a session (10.8). The web app renews a token
+  and signs out (11.10), and restores a session after a reload (11.14).
 
 ## Alternatives
 
@@ -463,7 +501,17 @@ next refresh ends the session, and the person signs in again.
   Cost: jjforge holds the code of each step. Chosen.
 ```
 
+### Where the web app keeps the refresh token
+
+```yaml table
+- Option: Memory only
+  Cost: A reload signs in again.
+- Option: localStorage or sessionStorage
+  Cost: Any script on the page reads it, so an injected one steals a session of 12 hours.
+- Option: An HttpOnly cookie that the server sets
+  Cost: The token endpoint reads a cookie, and two tabs that refresh at once end the session. Chosen.
+```
+
 Drawbacks:
 
-- The web app keeps tokens in memory, so a reload signs in again.
 - A person in two organizations signs in to each one on its own.
