@@ -302,7 +302,9 @@ revoke:
     summary: Revoke a token and its session (RFC 7009)
     description: |-
       The refresh token proves its own possession, so the request needs no
-      access token. An unknown token answers 200 too, as RFC 7009 decides.
+      access token. Without `token`, the request revokes the token of the
+      cookie `jjforge_refresh`. The answer clears the cookie. An unknown
+      token answers 200 too, as RFC 7009 decides.
     security: []
     requestBody:
       required: true
@@ -316,6 +318,13 @@ revoke:
     responses:
       "200":
         description: The request has succeeded.
+        headers:
+          Set-Cookie:
+            required: true
+            description: Clears the refresh cookie.
+            schema:
+              type: string
+            example: jjforge_refresh=; Path=/oauth; Max-Age=0; HttpOnly; SameSite=Strict
       "400":
         $ref: ../common/responses.yaml#/OAuthFailure
 
@@ -330,7 +339,9 @@ token:
       grant after a confirmed device sign-in, and `refresh_token`. The scope
       `read` gives a read-only session, and `write` adds changes. A refresh
       answers a new refresh token, and the old one ends the session if it is
-      used again.
+      used again. The answer also sets the refresh token in the cookie
+      `jjforge_refresh`, and a refresh without `refresh_token` reads that
+      cookie, so the web app keeps no token that a script can read.
     security: []
     requestBody:
       required: true
@@ -347,6 +358,13 @@ token:
     responses:
       "200":
         description: A JWT access token.
+        headers:
+          Set-Cookie:
+            required: false
+            description: The refresh token, when the answer carries one.
+            schema:
+              type: string
+            example: jjforge_refresh=jfr_0199c9a1-7c00-7000-8000-000000005e55_q8Vn3kLx0Rz7TbWm2YcJ5dHf9gPs4AuE1oNiK6eQwXv; Path=/oauth; Max-Age=43200; HttpOnly; SameSite=Strict
         content:
           application/json:
             schema:

@@ -88,6 +88,15 @@ jsonpath "$.name" == "acme-owner"
 jsonpath "$.kind" == "human"
 jsonpath "$.id" matches "^[0-9a-f-]{36}$"
 
+# 8.23 The person sees the organizations they belong to, with their role.
+GET {{server}}/api/v1/orgs
+Authorization: Bearer {{access}}
+HTTP 200
+[Asserts]
+jsonpath "$.items" count == 1
+jsonpath "$.items[0].name" == "acme"
+jsonpath "$.items[0].role" == "owner"
+
 # 8.8 A code with the wrong verifier gets no token: a code alone, stolen
 # from the redirect, is worth nothing.
 GET {{server}}/oauth/authorize

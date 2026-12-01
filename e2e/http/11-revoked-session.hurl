@@ -178,3 +178,82 @@ jsonpath "$.error" == "invalid_grant"
 GET {{server}}/api/v1/me
 Authorization: Bearer {{newest_access}}
 HTTP 401
+
+# 11.11 A sign-in also sets the refresh token in a cookie that no script of
+# the web app can read, and that no other site can send.
+GET {{server}}/oauth/authorize
+[Query]
+response_type: code
+client_id: web
+redirect_uri: {{server}}/callback
+state: cookie-{{run}}
+org: acme
+code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+code_challenge_method: S256
+HTTP 302
+[Captures]
+provider: header "Location"
+
+POST {{provider}}
+[Form]
+username: acme-owner
+HTTP 302
+[Captures]
+callback: header "Location"
+
+GET {{callback}}
+HTTP 302
+[Captures]
+code: header "Location" regex "[?&]code=([^&]+)"
+
+POST {{server}}/oauth/token
+[Form]
+grant_type: authorization_code
+client_id: web
+code: {{code}}
+redirect_uri: {{server}}/callback
+code_verifier: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+HTTP 200
+[Asserts]
+cookie "jjforge_refresh" startsWith "jfr_"
+cookie "jjforge_refresh[HttpOnly]" exists
+cookie "jjforge_refresh[SameSite]" == "Strict"
+cookie "jjforge_refresh[Path]" == "/oauth"
+
+# 11.12 A refresh without the field reads the cookie, as the web app does
+# after a reload.
+POST {{server}}/oauth/token
+[Form]
+grant_type: refresh_token
+client_id: web
+HTTP 200
+[Captures]
+cookie_access: jsonpath "$.access_token"
+[Asserts]
+cookie "jjforge_refresh" startsWith "jfr_"
+
+GET {{server}}/api/v1/me
+Authorization: Bearer {{cookie_access}}
+HTTP 200
+
+# 11.13 Sign out without the field revokes the session of the cookie and
+# clears the cookie.
+POST {{server}}/oauth/revoke
+[Form]
+token_type_hint: refresh_token
+HTTP 200
+[Asserts]
+cookie "jjforge_refresh" == ""
+
+GET {{server}}/api/v1/me
+Authorization: Bearer {{cookie_access}}
+HTTP 401
+
+# 11.15 With the cookie cleared, a refresh holds no token at all.
+POST {{server}}/oauth/token
+[Form]
+grant_type: refresh_token
+client_id: web
+HTTP 400
+[Asserts]
+jsonpath "$.error" == "invalid_request"
