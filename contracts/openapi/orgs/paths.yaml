@@ -144,6 +144,8 @@ identity-provider:
         $ref: ../common/responses.yaml#/Forbidden
       "404":
         $ref: ../common/responses.yaml#/NotFound
+      "409":
+        $ref: ../common/responses.yaml#/Conflict
 
 members:
   get:

@@ -132,8 +132,6 @@ Principal:
 
 RevocationRequest:
   type: object
-  required:
-    - token
   properties:
     token:
       type: string
@@ -143,7 +141,7 @@ RevocationRequest:
       enum:
         - access_token
         - refresh_token
-  description: The token to revoke (RFC 7009).
+  description: The token to revoke (RFC 7009), or none to revoke the one of the refresh cookie.
 
 Session:
   type: object
@@ -167,6 +165,14 @@ Session:
       format: date-time
     current:
       type: boolean
+    org:
+      type: string
+      description: The organization whose provider signed the session in.
+    expiresAt:
+      type: string
+      format: date-time
+      description: When the session ends, 12 hours after sign-in.
+  description: One sign-in of a principal, and the client that holds it.
 
 SessionPage:
   type: object
@@ -232,6 +238,7 @@ TokenRequest:
     refresh_token:
       type: string
       maxLength: 4096
+      description: For `refresh_token`. Without it, the cookie `jjforge_refresh` holds the token.
     scope:
       type: string
       maxLength: 256
