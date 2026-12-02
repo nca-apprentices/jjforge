@@ -45,9 +45,9 @@ the operation log, the predecessors of each commit, and the head.
 | Review and landing in the server, over calls to vcs       | vcs can't land on its own, and each decision crosses the network twice |
 | Review and landing in vcs, with records in the repository | The Rust code owns features, and a clone carries the reviews. Chosen   |
 
-People have accounts at their organization's identity provider. Agents and
-jobs act on their behalf with narrower, short-lived access. A standalone vcs
-has no server to issue tokens.
+People have accounts at the forge's identity provider or at their
+organization's. Agents and jobs act on their behalf with narrower,
+short-lived access. A standalone vcs has no server to issue tokens.
 
 | Option                                    | Cost                                                                                        |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -113,10 +113,9 @@ modules add.
 - The organization leads every key and index, IDs are UUIDv7, and a
   transaction stays within one tenant. Principals, their identities, and
   their sessions are the exception: a person belongs to several
-  organizations, so their keys don't start with one, and a sign-in writes
-  them in one transaction with a row of the organization. A list answers one page, with an
-  opaque `next` cursor while more pages exist. It never answers an offset or
-  a total count.
+  organizations, so their keys don't start with one. A list answers one
+  page, with an opaque `next` cursor while more pages exist. It never
+  answers an offset or a total count.
 
 ### Boundaries
 
@@ -158,8 +157,10 @@ modules add.
 
 ### Tokens
 
-- The server issues every token. A person signs in through the
-  organization's provider, in a browser or with `jf login` in a terminal.
+- The server issues every token. A person signs in through the forge's
+  identity provider, or through the provider of one of their
+  organizations, in a browser or with `jf login` in a terminal. The session
+  belongs to the person, so one sign-in reaches all of their organizations.
   `jf login` uses the device flow of RFC 8628.
 - The provider proves who a person is, and the server discards the
   provider's token. Every client of jjforge gets the forge's own tokens,

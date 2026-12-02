@@ -1,11 +1,11 @@
 # pending
-# A person signs in with their GitHub account. GitHub has no OIDC for
-# people, so jjforge reads who signed in from GitHub's user API. The
-# organization octo of the seed connects the GitHub twin, whose login form
-# stands in for GitHub's.
+# A person signs in with their GitHub account, through the organization
+# octo of the seed, which connects GitHub as its provider. GitHub has no
+# OIDC for people, so jjforge reads who signed in from GitHub's user API.
+# The GitHub twin's login form stands in for GitHub's.
 
-# 193.1 jjforge sends the browser to GitHub, with octo's client ID
-# and a PKCE challenge of its own, never the client's.
+# 193.1 jjforge sends the browser to GitHub, with octo's client ID and a
+# PKCE challenge of its own, never the client's.
 GET {{server}}/oauth/authorize
 [Query]
 response_type: code
@@ -29,7 +29,7 @@ header "Location" not contains "github-{{run}}"
 # jjforge's callback.
 POST {{provider}}
 [Form]
-username: acme-owner
+username: octo-owner
 HTTP 302
 [Captures]
 callback: header "Location"
@@ -69,6 +69,13 @@ Authorization: Bearer {{access}}
 HTTP 200
 [Asserts]
 jsonpath "$.name" == "octo-owner"
+
+# 193.6 The person sees the organizations they belong to.
+GET {{server}}/api/v1/orgs
+Authorization: Bearer {{access}}
+HTTP 200
+[Asserts]
+jsonpath "$.items[0].name" == "octo"
 
 # 193.5 jjforge knows a person by GitHub's numeric ID, never by the login. A
 # person who renamed their GitHub account stays the same principal.

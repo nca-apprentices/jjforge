@@ -101,10 +101,10 @@ authorize:
     summary: Start a browser sign-in
     description: |-
       Redirects to the identity provider of the organization that `org`
-      names. The provider sends the person back to `/oauth/callback`, which
-      redirects to `redirect_uri` with a code. PKCE with S256 is required.
-      Without `org`, the answer redirects to `redirect_uri` with
-      `error=invalid_request`.
+      names, or to GitHub without `org`. The provider sends the person back
+      to `/oauth/callback`, which redirects to `redirect_uri` with a code.
+      PKCE with S256 is required. An `org` without a connection redirects to
+      `redirect_uri` with `error=invalid_request`.
     security: []
     parameters:
       - name: org
@@ -117,7 +117,7 @@ authorize:
         example: acme
       - name: response_type
         in: query
-        required: true
+        required: false
         schema:
           type: string
           enum:
@@ -158,7 +158,7 @@ authorize:
         example: af0ifjsldkj
       - name: code_challenge
         in: query
-        required: true
+        required: false
         schema:
           type: string
           pattern: ^[A-Za-z0-9_-]{43}$
@@ -166,7 +166,7 @@ authorize:
         example: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
       - name: code_challenge_method
         in: query
-        required: true
+        required: false
         schema:
           type: string
           enum:
@@ -182,7 +182,7 @@ authorize:
             schema:
               type: string
               format: uri
-            example: https://github.com/login/oauth/authorize?client_id=acme-jjforge&state=Zq3x9cVb1nRt&code_challenge=Kx2rTq0m7ZyVh3pW8sLc1dFg5jN4bQ6eA9uYiO0xEwM&code_challenge_method=S256
+            example: https://github.com/login/oauth/authorize?client_id=jjforge-github&state=Zq3x9cVb1nRt&code_challenge=Kx2rTq0m7ZyVh3pW8sLc1dFg5jN4bQ6eA9uYiO0xEwM&code_challenge_method=S256
       "400":
         $ref: ../common/responses.yaml#/Invalid
 
