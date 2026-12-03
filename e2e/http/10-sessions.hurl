@@ -3,6 +3,42 @@
 # sessions, and ends the second one from the first. Each sign-in is the
 # browser flow of 8-browser-sign-in.hurl.
 
+# A session of other-owner, at other's provider, for 10.6.
+GET {{server}}/oauth/authorize
+[Query]
+response_type: code
+client_id: web
+redirect_uri: {{server}}/callback
+state: other-{{run}}
+code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+code_challenge_method: S256
+HTTP 302
+[Captures]
+provider: header "Location"
+
+POST {{provider}}
+[Form]
+username: other-owner
+HTTP 302
+[Captures]
+callback: header "Location"
+
+GET {{callback}}
+HTTP 302
+[Captures]
+code: header "Location" regex "[?&]code=([^&]+)"
+
+POST {{server}}/oauth/token
+[Form]
+grant_type: authorization_code
+client_id: web
+code: {{code}}
+redirect_uri: {{server}}/callback
+code_verifier: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+HTTP 200
+[Captures]
+other_owner: jsonpath "$.access_token"
+
 # Session A.
 GET {{server}}/oauth/authorize
 [Query]
@@ -10,7 +46,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: a-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -47,7 +82,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: b-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -87,7 +121,6 @@ session_b: jsonpath "$.items[0].id"
 [Asserts]
 jsonpath "$.items[0].current" == true
 jsonpath "$.items[0].client" == "web"
-jsonpath "$.items[0].org" == "acme"
 jsonpath "$.items[0].createdAt" isIsoDate
 jsonpath "$.items[0].lastUsedAt" isIsoDate
 jsonpath "$.items[0].expiresAt" isIsoDate
@@ -140,7 +173,7 @@ GET {{server}}/api/v1/me/sessions
 Authorization: Bearer {{other_owner}}
 HTTP 200
 [Asserts]
-jsonpath "$.items[*].id" not includes "{{session_a}}"
+body not contains "{{session_a}}"
 
 GET {{server}}/api/v1/me/sessions
 Authorization: Bearer {{access_a}}

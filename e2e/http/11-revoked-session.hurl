@@ -9,7 +9,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: revoke-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -110,14 +109,14 @@ token: jfr_0199c9a1-7c00-7000-8000-000000000000_nothing
 HTTP 200
 
 # 11.7 A refresh token used twice ends its session, because only a copy can
-# present it again.
+# present it again. A reuse within 10 seconds is a second tab, so 11.17
+# comes first.
 GET {{server}}/oauth/authorize
 [Query]
 response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: reuse-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -157,7 +156,22 @@ HTTP 200
 newest: jsonpath "$.refresh_token"
 newest_access: jsonpath "$.access_token"
 
+# 11.17 Within 10 seconds, the previous token gets an access token alone,
+# and the session stays open.
 POST {{server}}/oauth/token
+[Form]
+grant_type: refresh_token
+client_id: web
+refresh_token: {{stolen}}
+HTTP 200
+[Asserts]
+jsonpath "$.access_token" exists
+jsonpath "$.refresh_token" not exists
+header "Set-Cookie" not exists
+
+POST {{server}}/oauth/token
+[Options]
+delay: 11s
 [Form]
 grant_type: refresh_token
 client_id: web
@@ -187,7 +201,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: cookie-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302

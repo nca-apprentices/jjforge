@@ -163,11 +163,9 @@ Session:
     lastUsedAt:
       type: string
       format: date-time
+      description: The session's last refresh.
     current:
       type: boolean
-    org:
-      type: string
-      description: The organization whose provider signed the session in.
     expiresAt:
       type: string
       format: date-time

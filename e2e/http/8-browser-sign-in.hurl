@@ -1,27 +1,26 @@
 # pending
-# A person signs in to the web app through acme's identity provider, the
-# OIDC mock, in the way a browser does. This is one login inside another:
-# jjforge sends the browser to the provider (steps 1 to 4 of the deck's
-# requests slide), and the web app trades code Y for jjforge's own tokens
-# (steps 5 to 7). The verifier and its challenge are the example of
+# A person signs in to the web app through the forge's identity provider,
+# the OIDC mock, in the way a browser does. This is one login inside another:
+# jjforge sends the browser to the provider (steps 1 to 4 of the Guide's
+# diagram in docs/specs/6-human-login.md), and the web app trades code Y for
+# jjforge's own tokens (steps 5 to 7). The verifier and its challenge are the example of
 # RFC 7636.
 
-# 8.1 jjforge sends the browser to acme's provider, with acme's client ID
-# and a PKCE challenge of its own, never the client's.
+# 8.1 jjforge sends the browser to the forge's provider, with the forge's
+# client ID and a PKCE challenge of its own, never the client's.
 GET {{server}}/oauth/authorize
 [Query]
 response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: browser-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
 [Captures]
 provider: header "Location"
 [Asserts]
-header "Location" startsWith "{{oidc}}/acme/authorize?"
+header "Location" startsWith "{{oidc}}/forge/authorize?"
 header "Location" contains "client_id=jjforge"
 header "Location" contains "scope=openid"
 header "Location" contains "nonce="
@@ -105,7 +104,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: verifier-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -143,29 +141,12 @@ response_type: code
 client_id: web
 redirect_uri: https://attacker.example/callback
 state: attacker-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 400
 [Asserts]
 header "Location" not exists
 jsonpath "$.code" == "invalid"
-
-# 8.13 A request without an organization goes back to the client with
-# `invalid_request`.
-GET {{server}}/oauth/authorize
-[Query]
-response_type: code
-client_id: web
-redirect_uri: {{server}}/callback
-state: no-org-{{run}}
-code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
-code_challenge_method: S256
-HTTP 302
-[Asserts]
-header "Location" startsWith "{{server}}/callback?"
-header "Location" contains "error=invalid_request"
-header "Location" contains "state=no-org-{{run}}"
 
 # 8.15 When the person declines at the provider, the client hears
 # `access_denied`.
@@ -175,7 +156,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: denied-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -209,7 +189,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: renamed-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -245,15 +224,14 @@ HTTP 200
 [Asserts]
 jsonpath "$.name" == "acme-member"
 
-# 8.16 An account that no member of acme holds is refused, even when
-# its login is the name of a member, and jjforge stores nothing for it.
+# 8.16 An account that no principal holds is refused, even when its login
+# is the name of a member, and jjforge stores nothing for it.
 GET {{server}}/oauth/authorize
 [Query]
 response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: squatter-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -281,7 +259,6 @@ response_type: code
 client_id: mallory
 redirect_uri: {{server}}/callback
 state: client-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 400
@@ -311,7 +288,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: nochallenge-{{run}}
-org: acme
 code_challenge_method: S256
 HTTP 302
 [Asserts]
@@ -326,7 +302,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: redirect-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302

@@ -9,7 +9,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: owner-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -45,7 +44,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: member-{{run}}
-org: acme
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
@@ -81,7 +79,6 @@ response_type: code
 client_id: web
 redirect_uri: {{server}}/callback
 state: outsider-{{run}}
-org: other
 code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
 code_challenge_method: S256
 HTTP 302
