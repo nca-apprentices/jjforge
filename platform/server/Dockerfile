@@ -11,7 +11,7 @@ WORKDIR /src/contracts/openapi
 COPY contracts/openapi ./
 RUN pnpm install --frozen-lockfile && pnpm exec redocly bundle openapi.yaml --output ../openapi.yaml
 
-FROM gradle:9.8.2-jdk25@sha256:e46e15353757ef9c9be0197a243653e88d25ebcd4c3c841057cf839c11fcf898 AS build
+FROM gradle:9.9.2-jdk25@sha256:a16370cdf4fab2bdec80810ba7f7d577fc2ce86eb1332b067031fcc19d947ed5 AS build
 WORKDIR /src
 COPY contracts/proto contracts/proto
 COPY --from=contract /src/contracts/openapi.yaml contracts/openapi.yaml
@@ -19,7 +19,7 @@ COPY platform/server platform/server
 RUN --mount=type=cache,target=/cache/gradle \
     GRADLE_USER_HOME=/cache/gradle gradle --no-daemon -p platform/server bootJar
 
-FROM eclipse-temurin:25.0.4.1_1-jre@sha256:fcd7fd7b387f94bb2ac461478a7436ad8e349924c374ea8313919624dceae636
+FROM eclipse-temurin:25.0.5_8-jre@sha256:945247f9d092703e0c6be92243ef3c51640229e23ab34d353c8dcdc73e6cd4e6
 COPY --from=build /src/platform/server/build/libs/jjforge-server-*.jar /app/jjforge-server.jar
 EXPOSE 8080
 USER 65532
