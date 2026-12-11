@@ -1,12 +1,12 @@
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.spring") version "2.4.21"
-    id("org.springframework.boot") version "4.1.2"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.spring") version "2.5.0"
+    id("org.springframework.boot") version "4.2.0"
     id("com.google.protobuf") version "0.10.1"
-    id("org.openapi.generator") version "7.27.0"
-    id("dev.detekt") version "2.0.0-alpha.6"
+    id("org.openapi.generator") version "7.28.0"
+    id("dev.detekt") version "2.0.0-alpha.7"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
@@ -15,7 +15,7 @@ version = "0.1.0"
 description = "jjforge server, reduced to an echo endpoint"
 
 val protobufVersion = "4.36.2"
-val grpcVersion = "1.85.1"
+val grpcVersion = "1.86.0"
 
 repositories {
     mavenCentral()
@@ -23,7 +23,7 @@ repositories {
 
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
-    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.1.2"))
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")

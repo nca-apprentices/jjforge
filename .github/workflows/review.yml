@@ -91,7 +91,7 @@ jobs:
     # The hurl release binary links libxml2.so.2, which Ubuntu 26.04, the
     # image behind ubuntu-latest, no longer ships. Back to ubuntu-latest once
     # https://github.com/Orange-OpenSource/hurl/issues/5426 ships a build.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     environment:
       # Holds the token. The job deploys nothing.
       name: claude-review
@@ -139,7 +139,7 @@ jobs:
           for n in $(jq -r '.closingIssuesReferences[].number' review/pr.json); do
             gh issue view "$n" --json title,body,comments > "review/issues/$n.json"
           done
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: docker-compose hurl bats grpcurl
       # Waits until CI on the PR has uploaded jf and all three images, or has
@@ -206,7 +206,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends bubblewrap socat
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       # No github_token, so the review comes from the Claude App.
-      - uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+      - uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1.0.294
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # The dispatch job starts the review as github-actions.
