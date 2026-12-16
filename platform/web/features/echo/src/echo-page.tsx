@@ -1,7 +1,7 @@
-import { echo } from "@jjforge/api";
+// biome-ignore lint/correctness/noPrivateImports: Orval generates useEcho without a @public tag.
+import { traceOf, useEcho } from "@jjforge/api";
 import { Button, Form, Output, Page, TextField } from "@jjforge/ui";
 import { useForm } from "@tanstack/react-form";
-import { useMutation } from "@tanstack/react-query";
 
 /**
  * Sends a message through the server and vcs and shows what came back, with
@@ -9,10 +9,10 @@ import { useMutation } from "@tanstack/react-query";
  * @public
  */
 export function EchoPage() {
-  const send = useMutation({ mutationFn: echo });
+  const send = useEcho();
   const form = useForm({
     defaultValues: { message: "" },
-    onSubmit: ({ value }) => send.mutate(value.message),
+    onSubmit: ({ value }) => send.mutate({ data: { message: value.message } }),
   });
 
   return (
@@ -29,8 +29,10 @@ export function EchoPage() {
         </form.Field>
         <Button type="submit">Echo</Button>
       </Form>
-      <Output>{send.isError ? String(send.error) : send.data?.message}</Output>
-      {send.data?.traceId && <Output>Trace {send.data.traceId}</Output>}
+      <Output>
+        {send.isError ? String(send.error) : send.data?.data.message}
+      </Output>
+      {send.data && <Output>Trace {traceOf(send.data.headers)}</Output>}
     </Page>
   );
 }
