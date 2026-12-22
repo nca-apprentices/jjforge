@@ -7,14 +7,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "openapi-typescript ../../../../contracts/openapi.yaml --output src/contract.gen.ts",
+    "generate": "orval",
     "prepare": "pnpm generate"
   },
   "dependencies": {
-    "openapi-fetch": "catalog:"
+    "@tanstack/react-query": "catalog:"
   },
   "devDependencies": {
-    "openapi-typescript": "catalog:",
+    "orval": "catalog:",
     "typescript": "catalog:openapi-typescript"
   }
 }
