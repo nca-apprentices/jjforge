@@ -95,7 +95,7 @@ services:
 
   # Creates the bucket of vcs once seaweedfs answers, and exits.
   bucket:
-    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    image: chrislusf/seaweedfs:4.58@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
     depends_on:
       - seaweedfs
     entrypoint: ["/bin/sh", "-c"]
@@ -122,7 +122,7 @@ services:
   # The object store of ADR 0002, through its S3 API on port 8333. Without a
   # signing key, SeaweedFS logs an error that its unused STS service has none.
   seaweedfs:
-    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    image: chrislusf/seaweedfs:4.58@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
     command: server -dir=/data -s3
     environment:
       WEED_JWT_FILER_SIGNING_KEY: twin-only-key-that-signs-nothing-real
