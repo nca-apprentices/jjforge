@@ -1,0 +1,40 @@
+# The organizations, people, and identities that the local stack starts
+# with, as the Persistence section of docs/specs/6-human-login.md lists
+# them. The server's profile `seed` loads it after the migration. The
+# connections of acme, other, and octo come with #7.
+orgs:
+  - acme
+  - other
+  - octo
+
+principals:
+  - name: acme-owner
+    roles:
+      acme: owner
+    identities:
+      - issuer: http://oidc.localhost:8090/forge
+        subject: acme-owner
+      - issuer: http://oidc.localhost:8090/acme
+        subject: acme-owner
+  - name: acme-member
+    roles:
+      acme: member
+    identities:
+      - issuer: http://oidc.localhost:8090/forge
+        subject: acme-member
+      - issuer: http://oidc.localhost:8090/acme
+        subject: acme-member
+  - name: other-owner
+    roles:
+      other: owner
+    identities:
+      - issuer: http://oidc.localhost:8090/forge
+        subject: other-owner
+      - issuer: http://oidc.localhost:8090/other
+        subject: other-owner
+  - name: octo-owner
+    roles:
+      octo: owner
+    identities:
+      - issuer: https://github.com
+        subject: "4001"

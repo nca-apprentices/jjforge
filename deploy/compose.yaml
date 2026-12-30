@@ -57,7 +57,10 @@ services:
         condition: service_healthy
     environment:
       <<: *database
-      SPRING_PROFILES_ACTIVE: migrate
+      SPRING_PROFILES_ACTIVE: migrate,seed
+      JJFORGE_SEED_FILE: /etc/jjforge/seed.yaml
+    volumes:
+      - ./twins/seed.yaml:/etc/jjforge/seed.yaml:ro
 
   # Keeps the repositories in the seaweedfs bucket that `bucket` creates,
   # and knows the principals of twins/principals, whose names a request
