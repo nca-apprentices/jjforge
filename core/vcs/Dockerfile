@@ -1,6 +1,6 @@
 # Built from the repository root: the stubs crate in core/ compiles the contract
 # in contracts/proto/.
-FROM rust:1.99.1-slim@sha256:f6c4a35d21dbb3c89d7a8d056c193e94fc09037f2b58dd858b09c39a47dd02d7 AS chef
+FROM rust:1.100.1-slim@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS chef
 RUN cargo install cargo-chef --locked --version 0.1.78
 WORKDIR /src/core
 
